@@ -2239,13 +2239,11 @@
       el.addEventListener(id === 'filterSearch' ? 'input' : 'change', renderTransactionsTable);
     });
 
-    // Inicialização
-    initTheme();
-    renderAll();
+   // Inicialização
+initTheme();
 
 const SUPABASE_URL = 'https://muojxwjkufvrhugewxeg.supabase.co/';
 const SUPABASE_ANON_KEY = 'sb_publishable_UevDdV6ZK_-4ISp5ekabUw_RI6o3Je_';
-
 const supabase = supabaseJs.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 async function salvarNaNuvem(estadoDoApp) {
@@ -2282,3 +2280,14 @@ async function carregarDaNuvem() {
     return null;
   }
 }
+
+async function iniciarAplicativo() {
+  const dadosNuvem = await carregarDaNuvem();
+  if (dadosNuvem) {
+    transacoes = dadosNuvem;
+    localStorage.setItem('financas_pro_3', JSON.stringify(transacoes));
+  }
+  renderAll();
+}
+
+iniciarAplicativo();
