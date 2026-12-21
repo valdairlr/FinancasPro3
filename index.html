@@ -1051,6 +1051,7 @@
                   class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-500 text-xs">🗑️</button>
               </div>
             </div>
+
             <div class="grid grid-cols-3 gap-2 text-xs">
               <div>
                 <div class="text-slate-500 dark:text-slate-400 text-[11px]">Fatura (${formatPeriodLabel(pk)})</div>
@@ -1066,6 +1067,7 @@
                 <div class="font-bold text-emerald-600 dark:text-emerald-400">${formatBRL(available)}</div>
               </div>
             </div>
+
             <div>
               <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                 <div class="h-full progress-fill ${barColor}" style="width: ${pct}%"></div>
@@ -1951,52 +1953,10 @@
     });
 
     // Importar CSV
-    // Importar CSV (compatível com o formato novo e com o formato antigo separado por ';')
     document.getElementById('btnImportCsvTrigger').addEventListener('click', () => {
       document.getElementById('inputImportCsv').click();
     });
 
-    function parseCsvLine(line, sep) {
-      const result = [];
-      let current = '';
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
-            current += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (ch === sep && !inQuotes) {
-          result.push(current.trim());
-          current = '';
-        } else {
-          current += ch;
-        }
-      }
-      result.push(current.trim());
-      return result;
-    }
-    function normalizeDateToISO(rawDate) {
-      if (!rawDate) return todayISO();
-      const s = rawDate.trim();
-      const br = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-      if (br) return `${br[3]}-${br[2]}-${br[1]}`;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-      return todayISO();
-    }
-    function parseAmountBR(rawAmount) {
-      if (!rawAmount) return 0;
-      let s = String(rawAmount).trim().replace(/[R$\s]/g, '');
-      if (s.includes(',') && s.includes('.')) {
-        s = s.replace(/\./g, '').replace(',', '.');
-      } else if (s.includes(',')) {
-        s = s.replace(',', '.');
-      }
-      return parseFloat(s) || 0;
-    }
     document.getElementById('inputImportCsv').addEventListener('change', e => {
       const file = e.target.files[0];
       e.target.value = '';
@@ -2007,12 +1967,6 @@
           const text = ev.target.result.replace(/^\uFEFF/, '');
           const lines = text.split(/\r?\n/).filter(l => l.trim());
           if (lines.length < 2) throw new Error('CSV vazio');
-          const headerLine = lines[0];
-          const sep = headerLine.includes(';') ? ';' : ',';
-          const headers = parseCsvLine(headerLine, sep).map(h =>
-            h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-          );
-          const isLegacyFormat = headers[0] === 'data' || (headers.includes('banco') && headers.includes('descricao'));
           let imported = 0;
           const fallbackAcc = state.accounts[0]?.id || null;
           for (let i = 1; i < lines.length; i++) {
@@ -2025,71 +1979,13 @@
             const amount = parseFloat(clean(cols[5]).replace(',', '.')) || 0;
             const status = clean(cols[6]) === 'paid' ? 'paid' : 'pending';
             if (amount <= 0) continue;
-            const cols = parseCsvLine(lines[i], sep);
-            let date, type, desc, cat, amount, status, sourceType, sourceId;
-            if (isLegacyFormat) {
-              // Formato: Data;Descricao;Categoria;Tipo;Valor;Banco
-              date = normalizeDateToISO(cols[0]);
-              desc = cols[1] || 'Importado CSV';
-              cat = cols[2] || 'Outros';
-              type = (cols[3] || '').toLowerCase() === 'income' ? 'income' : 'expense';
-              amount = parseAmountBR(cols[4]);
-              const bankName = (cols[5] || '').trim();
-              status = date <= todayISO() ? 'paid' : 'pending';
-              if (bankName) {
-                const acc = state.accounts.find(a => a.name.toLowerCase() === bankName.toLowerCase());
-                const card = state.cards.find(c => c.name.toLowerCase() === bankName.toLowerCase());
-                if (acc) {
-                  sourceType = 'account';
-                  sourceId = acc.id;
-                } else if (card) {
-                  sourceType = 'card';
-                  sourceId = card.id;
-                } else {
-                  const newAcc = { id: uid('acc'), name: bankName, initialBalance: 0 };
-                  state.accounts.push(newAcc);
-                  sourceType = 'account';
-                  sourceId = newAcc.id;
-                }
-              } else {
-                sourceType = fallbackAcc ? 'account' : (state.cards[0] ? 'card' : 'account');
-                sourceId = fallbackAcc || state.cards[0]?.id || '';
-              }
-            } else {
-              // Formato novo exportado pelo próprio FinançaPro v2
-              date = normalizeDateToISO(cols[1]);
-              type = (cols[2] || '').toLowerCase() === 'income' ? 'income' : 'expense';
-              desc = cols[3] || 'Importado CSV';
-              cat = cols[4] || 'Outros';
-              amount = parseAmountBR(cols[5]);
-              status = (cols[6] || '').toLowerCase() === 'paid' ? 'paid' : 'pending';
-              sourceType = cols[7] === 'card' ? 'card' : 'account';
-              const srcName = (cols[8] || '').trim();
-              if (srcName) {
-                const found = sourceType === 'card'
-                  ? state.cards.find(c => c.name.toLowerCase() === srcName.toLowerCase())
-                  : state.accounts.find(a => a.name.toLowerCase() === srcName.toLowerCase());
-                sourceId = found ? found.id : (fallbackAcc || state.cards[0]?.id || '');
-              } else {
-                sourceId = fallbackAcc || state.cards[0]?.id || '';
-              }
-            }
 
-            if (amount <= 0) continue;
             if (!state.categories.includes(cat)) state.categories.push(cat);
             state.transactions.push({
               id: uid('tx'),
               date, type, description: desc, category: cat, amount, status,
               sourceType: fallbackAcc ? 'account' : (state.cards[0] ? 'card' : 'account'),
               sourceId: fallbackAcc || state.cards[0]?.id || '',
-              date,
-              type,
-              description: desc,
-              category: cat,
-              amount,
-              status,
-              sourceType,
-              sourceId,
               installmentGroupId: null,
               installmentNumber: 1,
               installmentTotal: 1,
@@ -2107,7 +2003,6 @@
         }
       };
       reader.readAsText(file);
-      reader.readAsText(file, 'UTF-8');
     });
 
     // ---------------------------------------------------------
@@ -2238,3 +2133,10 @@
       const el = document.getElementById(id);
       el.addEventListener(id === 'filterSearch' ? 'input' : 'change', renderTransactionsTable);
     });
+
+    // Inicialização
+    initTheme();
+    renderAll();
+  </script>
+</body>
+</html>
