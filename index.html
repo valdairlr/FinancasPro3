@@ -2242,31 +2242,43 @@
     // Inicialização
     initTheme();
     renderAll();
-const SUPABASE_URL = "https://muojxwjkufvrhugewxeg.supabase.co/"
-const SUPABASE_ANON_KEY = "sb_publishable_UevDdV6ZK_-4ISp5ekabUw_RI6o3Je_"
 
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const SUPABASE_URL = 'https://muojxwjkufvrhugewxeg.supabase.co/';
+const SUPABASE_ANON_KEY = 'sb_publishable_UevDdV6ZK_-4ISp5ekabUw_RI6o3Je_';
+
+const supabase = supabaseJs.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 async function salvarNaNuvem(estadoDoApp) {
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) return;
-  await sb.from('backups_financapro').upsert({
-    user_id: user.id,
-    dados: estadoDoApp,
-    atualizado_em: new Date().toISOString()
-  });
+  try {
+    const { data, error } = await supabase.from('backups_financapro').upsert(
+      {
+        user_id: 'padrao_usuario',
+        dados: estadoDoApp,
+        atualizado_em: new Date().toISOString()
+      },
+      { onConflict: 'user_id' }
+    );
+    if (error) console.error('Erro ao salvar no Supabase:', error);
+  } catch (err) {
+    console.error('Erro na sincronização:', err);
+  }
 }
 
 async function carregarDaNuvem() {
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) return null;
-  const { data, error } = await sb
-    .from('backups_financapro')
-    .select('dados')
-    .eq('user_id', user.id)
-    .single();
-  return error || !data ? null : data.dados;
+  try {
+    const { data, error } = await supabase
+      .from('backups_financapro')
+      .select('dados')
+      .eq('user_id', 'padrao_usuario')
+      .maybeSingle();
+      
+    if (error) {
+      console.error('Erro ao carregar do Supabase:', error);
+      return null;
+    }
+    return data ? data.dados : null;
+  } catch (err) {
+    console.error('Falha ao buscar backup:', err);
+    return null;
+  }
 }
-  </script>
-</body>
-</html>
