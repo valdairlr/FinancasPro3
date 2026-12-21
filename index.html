@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
+  <head>
+  <html lang="pt-BR">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FinançaPro — Controle de Gastos, Bancos e Cartões</title>
@@ -2241,6 +2242,31 @@
     // Inicialização
     initTheme();
     renderAll();
+const SUPABASE_URL = 'SUA_URL_AQUI';
+const SUPABASE_ANON_KEY = 'SUA_CHAVE_ANON_AQUI';
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+async function salvarNaNuvem(estadoDoApp) {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return;
+  await sb.from('backups_financapro').upsert({
+    user_id: user.id,
+    dados: estadoDoApp,
+    atualizado_em: new Date().toISOString()
+  });
+}
+
+async function carregarDaNuvem() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return null;
+  const { data, error } = await sb
+    .from('backups_financapro')
+    .select('dados')
+    .eq('user_id', user.id)
+    .single();
+  return error || !data ? null : data.dados;
+}
   </script>
 </body>
 </html>
