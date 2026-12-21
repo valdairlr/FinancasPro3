@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FinançaPro — Controle de Gastos, Bancos e Cartões</title>
-  
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js via CDN para gráficos interativos -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-
+  <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1051,7 +1051,6 @@
                   class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-500 text-xs">🗑️</button>
               </div>
             </div>
-
             <div class="grid grid-cols-3 gap-2 text-xs">
               <div>
                 <div class="text-slate-500 dark:text-slate-400 text-[11px]">Fatura (${formatPeriodLabel(pk)})</div>
@@ -1067,7 +1066,6 @@
                 <div class="font-bold text-emerald-600 dark:text-emerald-400">${formatBRL(available)}</div>
               </div>
             </div>
-
             <div>
               <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                 <div class="h-full progress-fill ${barColor}" style="width: ${pct}%"></div>
@@ -1952,6 +1950,7 @@
       showToast('CSV exportado!', 'success');
     });
 
+    // Importar CSV
     // Importar CSV (compatível com o formato novo e com o formato antigo separado por ';')
     document.getElementById('btnImportCsvTrigger').addEventListener('click', () => {
       document.getElementById('inputImportCsv').click();
@@ -1980,7 +1979,6 @@
       result.push(current.trim());
       return result;
     }
-
     function normalizeDateToISO(rawDate) {
       if (!rawDate) return todayISO();
       const s = rawDate.trim();
@@ -1989,7 +1987,6 @@
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
       return todayISO();
     }
-
     function parseAmountBR(rawAmount) {
       if (!rawAmount) return 0;
       let s = String(rawAmount).trim().replace(/[R$\s]/g, '');
@@ -2000,7 +1997,6 @@
       }
       return parseFloat(s) || 0;
     }
-
     document.getElementById('inputImportCsv').addEventListener('change', e => {
       const file = e.target.files[0];
       e.target.value = '';
@@ -2011,22 +2007,26 @@
           const text = ev.target.result.replace(/^\uFEFF/, '');
           const lines = text.split(/\r?\n/).filter(l => l.trim());
           if (lines.length < 2) throw new Error('CSV vazio');
-
           const headerLine = lines[0];
           const sep = headerLine.includes(';') ? ';' : ',';
           const headers = parseCsvLine(headerLine, sep).map(h =>
             h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
           );
-
           const isLegacyFormat = headers[0] === 'data' || (headers.includes('banco') && headers.includes('descricao'));
-
           let imported = 0;
           const fallbackAcc = state.accounts[0]?.id || null;
-
           for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || lines[i].split(',');
+            const clean = c => String(c ?? '').replace(/^"|"$/g, '').replace(/""/g, '"').trim();
+            const date = clean(cols[1]) || todayISO();
+            const type = clean(cols[2]) === 'income' ? 'income' : 'expense';
+            const desc = clean(cols[3]) || 'Importado CSV';
+            const cat = clean(cols[4]) || 'Outros';
+            const amount = parseFloat(clean(cols[5]).replace(',', '.')) || 0;
+            const status = clean(cols[6]) === 'paid' ? 'paid' : 'pending';
+            if (amount <= 0) continue;
             const cols = parseCsvLine(lines[i], sep);
             let date, type, desc, cat, amount, status, sourceType, sourceId;
-
             if (isLegacyFormat) {
               // Formato: Data;Descricao;Categoria;Tipo;Valor;Banco
               date = normalizeDateToISO(cols[0]);
@@ -2036,7 +2036,6 @@
               amount = parseAmountBR(cols[4]);
               const bankName = (cols[5] || '').trim();
               status = date <= todayISO() ? 'paid' : 'pending';
-
               if (bankName) {
                 const acc = state.accounts.find(a => a.name.toLowerCase() === bankName.toLowerCase());
                 const card = state.cards.find(c => c.name.toLowerCase() === bankName.toLowerCase());
@@ -2078,9 +2077,11 @@
 
             if (amount <= 0) continue;
             if (!state.categories.includes(cat)) state.categories.push(cat);
-
             state.transactions.push({
               id: uid('tx'),
+              date, type, description: desc, category: cat, amount, status,
+              sourceType: fallbackAcc ? 'account' : (state.cards[0] ? 'card' : 'account'),
+              sourceId: fallbackAcc || state.cards[0]?.id || '',
               date,
               type,
               description: desc,
@@ -2097,7 +2098,6 @@
             });
             imported++;
           }
-
           saveState();
           renderAll();
           showToast(`${imported} movimentações importadas do CSV!`, 'success');
@@ -2106,6 +2106,7 @@
           showToast('Erro ao importar CSV.', 'error');
         }
       };
+      reader.readAsText(file);
       reader.readAsText(file, 'UTF-8');
     });
 
@@ -2238,55 +2239,9 @@
       el.addEventListener(id === 'filterSearch' ? 'input' : 'change', renderTransactionsTable);
     });
 
-   // Inicialização
-initTheme();
-
-const SUPABASE_URL = 'https://muojxwjkufvrhugewxeg.supabase.co/';
-const SUPABASE_ANON_KEY = 'sb_publishable_UevDdV6ZK_-4ISp5ekabUw_RI6o3Je_';
-const supabase = supabaseJs.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-async function salvarNaNuvem(estadoDoApp) {
-  try {
-    const { data, error } = await supabase.from('backups_financapro').upsert(
-      {
-        user_id: 'padrao_usuario',
-        dados: estadoDoApp,
-        atualizado_em: new Date().toISOString()
-      },
-      { onConflict: 'user_id' }
-    );
-    if (error) console.error('Erro ao salvar no Supabase:', error);
-  } catch (err) {
-    console.error('Erro na sincronização:', err);
-  }
-}
-
-async function carregarDaNuvem() {
-  try {
-    const { data, error } = await supabase
-      .from('backups_financapro')
-      .select('dados')
-      .eq('user_id', 'padrao_usuario')
-      .maybeSingle();
-      
-    if (error) {
-      console.error('Erro ao carregar do Supabase:', error);
-      return null;
-    }
-    return data ? data.dados : null;
-  } catch (err) {
-    console.error('Falha ao buscar backup:', err);
-    return null;
-  }
-}
-
-async function iniciarAplicativo() {
-  const dadosNuvem = await carregarDaNuvem();
-  if (dadosNuvem) {
-    transacoes = dadosNuvem;
-    localStorage.setItem('financas_pro_3', JSON.stringify(transacoes));
-  }
-  renderAll();
-}
-
-iniciarAplicativo();
+    // Inicialização
+    initTheme();
+    renderAll();
+  </script>
+</body>
+</html>
