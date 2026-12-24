@@ -14,7 +14,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script>
-    // Configuração do Tailwind para suportar modo escuro via classe .dark
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -41,7 +40,6 @@
       font-family: 'Inter', system-ui, sans-serif;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
-    /* Barra de rolagem discreta */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -63,7 +61,6 @@
     .animate-toast {
       animation: slideUpFade 0.25s ease-out forwards;
     }
-    /* Barra de progresso suave */
     .progress-fill {
       transition: width 0.35s ease, background-color 0.25s ease;
     }
@@ -106,6 +103,12 @@
 
       <!-- Ações Rápidas -->
       <div class="flex items-center gap-2 order-2 sm:order-3">
+        <button id="btnHeaderNewBank" type="button" title="Acrescentar novo banco"
+          class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 dark:hover:text-indigo-400 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-sm font-medium flex items-center gap-1.5 transition">
+          <span>🏦</span>
+          <span class="hidden md:inline">+ Novo Banco</span>
+          <span class="md:hidden">+Banco</span>
+        </button>
         <button id="btnNewTx" type="button"
           class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm flex items-center gap-1.5 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
@@ -123,16 +126,26 @@
   <!-- Conteúdo Principal -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1 w-full">
 
-    <!-- Cards de Resumo -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Saldo Total em Contas -->
+    <!-- Cards de Resumo (5 cards: inclui Reserva de Emergência separada) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <!-- Saldo Total Disponível em Contas (NÃO soma Reserva de Emergência) -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Saldo Total em Contas</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Disponível</span>
           <span class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">🏦</span>
         </div>
         <div id="summaryTotalBalance" class="text-2xl font-bold tracking-tight">R$ 0,00</div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Soma dos saldos atuais (pagas)</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Contas correntes (sem reserva)</p>
+      </div>
+
+      <!-- Reserva de Emergência (Separada do Total Disponível) -->
+      <div class="bg-gradient-to-br from-teal-50 to-emerald-50/40 dark:from-teal-950/40 dark:to-slate-900 rounded-2xl p-5 border border-teal-200 dark:border-teal-800/70 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-300">Reserva Emergência</span>
+          <span class="w-8 h-8 rounded-lg bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 flex items-center justify-center">🛡️</span>
+        </div>
+        <div id="summaryEmergencyBalance" class="text-2xl font-bold text-teal-700 dark:text-teal-300 tracking-tight">R$ 0,00</div>
+        <p class="text-[11px] text-teal-600/90 dark:text-teal-400/80 mt-1">Não soma no total disponível</p>
       </div>
 
       <!-- Receitas do Período -->
@@ -142,7 +155,7 @@
           <span class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">↗️</span>
         </div>
         <div id="summaryIncome" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 tracking-tight">R$ 0,00</div>
-        <p id="summaryIncomeSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">No período selecionado</p>
+        <p id="summaryIncomeSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">No período selecionado</p>
       </div>
 
       <!-- Despesas do Período -->
@@ -152,7 +165,7 @@
           <span class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">↘️</span>
         </div>
         <div id="summaryExpense" class="text-2xl font-bold text-rose-600 dark:text-rose-400 tracking-tight">R$ 0,00</div>
-        <p id="summaryExpenseSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Contas + faturas (sem duplicar)</p>
+        <p id="summaryExpenseSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Contas + faturas (sem duplicar)</p>
       </div>
 
       <!-- Faturas do Mês -->
@@ -162,22 +175,28 @@
           <span class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">💳</span>
         </div>
         <div id="summaryInvoice" class="text-2xl font-bold text-amber-600 dark:text-amber-400 tracking-tight">R$ 0,00</div>
-        <p id="summaryInvoiceSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Em aberto nos cartões</p>
+        <p id="summaryInvoiceSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Em aberto nos cartões</p>
       </div>
     </section>
 
-    <!-- Seção de Contas Bancárias e Cartões de Crédito -->
+    <!-- Seção de Contas Bancárias / Reserva e Cartões de Crédito -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Contas Bancárias -->
+      <!-- Contas Bancárias e Reserva de Emergência -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
-        <div class="flex items-center justify-between mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2 class="text-base font-bold flex items-center gap-2">
-            <span>🏦</span> Contas Bancárias
+            <span>🏦</span> Contas Bancárias & Reserva
           </h2>
-          <button id="btnAddAccount" type="button"
-            class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-semibold transition">
-            + Conta
-          </button>
+          <div class="flex items-center gap-2">
+            <button id="btnAddEmergency" type="button"
+              class="px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-xs font-semibold transition">
+              🛡️ + Reserva
+            </button>
+            <button id="btnAddAccount" type="button"
+              class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm">
+              + Novo Banco
+            </button>
+          </div>
         </div>
         <div id="accountsList" class="space-y-3 flex-1"></div>
       </div>
@@ -225,7 +244,7 @@
         <div class="flex items-center justify-between mb-4">
           <div>
             <h2 class="text-base font-bold">Saldo / Fatura por Banco ou Cartão</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Saldo atual das contas e fatura do período dos cartões</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Contas correntes, reservas (em destaque) e faturas dos cartões</p>
           </div>
         </div>
         <div class="relative h-64 w-full flex items-center justify-center">
@@ -235,7 +254,7 @@
             <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Nenhuma conta ou cartão cadastrado</p>
             <div class="flex flex-wrap gap-2 mt-3 justify-center">
               <button type="button" onclick="openAccountModal()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
-                Cadastrar primeiro banco/cartão
+                Cadastrar primeiro banco
               </button>
               <button type="button" onclick="loadSampleData()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-200 transition">
                 Carregar exemplo
@@ -333,7 +352,7 @@
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">Ajuste os filtros ou comece registrando uma conta, cartão ou movimentação.</p>
         <div class="flex flex-wrap justify-center gap-2">
           <button type="button" onclick="openAccountModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
-            + Cadastrar primeiro banco/cartão
+            + Cadastrar primeiro banco
           </button>
           <button type="button" onclick="loadSampleData()" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 text-xs font-semibold transition">
             Carregar dados de exemplo
@@ -389,22 +408,22 @@
   <!-- Rodapé com lembrete de backup -->
   <footer class="border-t border-slate-200 dark:border-slate-800 py-4 px-4 sm:px-6 lg:px-8 text-center">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-      <span>FinançaPro v2.0 — Dados armazenados localmente no navegador (<code>localStorage</code>)</span>
+      <span>FinançaPro v2.1 — Dados armazenados localmente no navegador (<code>localStorage</code>)</span>
       <span id="backupReminderLabel" class="font-medium">Último backup: nunca realizado — faça um backup</span>
     </div>
   </footer>
 
   <!-- ================= MODAIS ================= -->
 
-  <!-- Modal: Conta Bancária -->
+  <!-- Modal: Conta Bancária / Reserva de Emergência -->
   <div id="modalAccount" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 modal-backdrop p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-xl p-6">
-      <h3 id="modalAccountTitle" class="text-lg font-bold mb-4">Nova Conta Bancária</h3>
+      <h3 id="modalAccountTitle" class="text-lg font-bold mb-4">Novo Banco / Conta</h3>
       <form id="formAccount" class="space-y-4">
         <input type="hidden" id="accountId" />
         <div>
-          <label class="block text-xs font-semibold mb-1">Nome da Conta</label>
-          <input id="accountName" type="text" required placeholder="Ex.: Nubank, Itaú, Carteira..."
+          <label class="block text-xs font-semibold mb-1">Nome do Banco / Conta</label>
+          <input id="accountName" type="text" required placeholder="Ex.: Nubank, Itaú, Reserva de Emergência..."
             class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
@@ -412,9 +431,19 @@
           <input id="accountInitialBalance" type="number" step="0.01" required value="0"
             class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
+
+        <!-- Opção de Reserva de Emergência -->
+        <label class="flex items-start gap-3 p-3 rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800/70 cursor-pointer select-none">
+          <input id="accountIsEmergency" type="checkbox" class="mt-0.5 rounded border-teal-400 text-teal-600 focus:ring-teal-500" />
+          <div class="text-xs">
+            <div class="font-bold text-teal-800 dark:text-teal-200">🛡️ Marcar como Reserva de Emergência</div>
+            <div class="text-teal-700/80 dark:text-teal-300/80 mt-0.5">O saldo desta conta ficará separado e <strong>não será somado</strong> ao Total Disponível.</div>
+          </div>
+        </label>
+
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('modalAccount')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Salvar Conta</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Salvar</button>
         </div>
       </form>
     </div>
@@ -501,7 +530,7 @@
               class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
           </div>
           <div>
-            <label class="block text-xs font-semibold mb-1">Conta / Cartão</label>
+            <label class="block text-xs font-semibold mb-1">Conta / Reserva / Cartão</label>
             <select id="txSource" required
               class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
           </div>
@@ -617,7 +646,7 @@
       <div class="text-3xl text-center mb-2">⚠️</div>
       <h3 class="text-lg font-bold text-center text-rose-600 dark:text-rose-400 mb-1">Apagar todos os dados?</h3>
       <p class="text-xs text-slate-500 dark:text-slate-400 text-center mb-4">
-        Esta ação remove permanentemente contas, cartões, categorias personalizadas e movimentações deste navegador. Digite <strong>LIMPAR</strong> abaixo para confirmar:
+        Esta ação remove permanentemente contas, reservas, cartões, categorias personalizadas e movimentações deste navegador. Digite <strong>LIMPAR</strong> abaixo para confirmar:
       </p>
       <input id="inputConfirmClear" type="text" placeholder="Digite LIMPAR" autocomplete="off"
         class="w-full px-3 py-2 text-sm text-center font-bold tracking-widest rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 mb-4 focus:outline-none focus:ring-2 focus:ring-rose-500" />
@@ -631,19 +660,16 @@
     </div>
   </div>
 
-  <!-- Container de Toasts (inclui Undo) -->
+  <!-- Container de Toasts -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- ================= SCRIPT PRINCIPAL ================= -->
   <script>
-    // ---------------------------------------------------------
-    // 1. CONSTANTES E ESTADO GLOBAL
-    // ---------------------------------------------------------
     const STORAGE_KEY = 'financapro_v2_state';
     const THEME_KEY = 'financapro_theme';
     const DEFAULT_CATEGORIES = [
       'Alimentação', 'Transporte', 'Moradia', 'Saúde',
-      'Lazer', 'Salário', 'Investimentos', 'Outros'
+      'Lazer', 'Salário', 'Investimentos', 'Reserva', 'Outros'
     ];
     const MONTH_NAMES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
     const CHART_COLORS = [
@@ -654,14 +680,13 @@
 
     const today = new Date();
     let viewYear = today.getFullYear();
-    let viewMonth = today.getMonth(); // 0..11
+    let viewMonth = today.getMonth();
     let showAllPeriods = false;
 
     let state = loadState();
     let categoryChartInstance = null;
     let balanceChartInstance = null;
 
-    // Armazena dados temporários para Undo e Importação
     let undoSnapshot = null;
     let undoTimer = null;
     let pendingImportData = null;
@@ -708,9 +733,6 @@
       }
     }
 
-    // ---------------------------------------------------------
-    // 2. FUNÇÕES UTILITÁRIAS
-    // ---------------------------------------------------------
     function uid(prefix = 'id') {
       return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     }
@@ -749,17 +771,12 @@
       return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`;
     }
 
-    /**
-     * Calcula a fatura (YYYY-MM) de uma compra no cartão de crédito.
-     * Regra: se o dia da compra for < dia de fechamento, cai no mesmo mês;
-     * se for >= dia de fechamento, cai na fatura do mês seguinte.
-     */
     function computeInvoicePeriod(isoDate, card) {
       if (!isoDate || !card) return isoDate ? isoDate.slice(0, 7) : getPeriodKey(viewYear, viewMonth);
       const [y, m, d] = isoDate.split('-').map(Number);
       const closingDay = Number(card.closingDay) || 20;
       let targetYear = y;
-      let targetMonth = m - 1; // 0..11
+      let targetMonth = m - 1;
       if (d >= closingDay) {
         targetMonth += 1;
         if (targetMonth > 11) {
@@ -825,15 +842,12 @@
         .replace(/"/g, '&quot;');
     }
 
-    // ---------------------------------------------------------
-    // 3. TEMA CLARO / ESCURO
-    // ---------------------------------------------------------
+    // TEMA CLARO / ESCURO
     function applyTheme(theme) {
       const isDark = theme === 'dark';
       document.documentElement.classList.toggle('dark', isDark);
       document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
       localStorage.setItem(THEME_KEY, theme);
-      // Atualiza cores dos gráficos se já existirem
       if (categoryChartInstance || balanceChartInstance) {
         renderCharts();
       }
@@ -849,9 +863,7 @@
       }
     }
 
-    // ---------------------------------------------------------
-    // 4. MODAIS E TOASTS (COM UNDO)
-    // ---------------------------------------------------------
+    // MODAIS E TOASTS
     function openModal(id) {
       const el = document.getElementById(id);
       if (el) {
@@ -902,9 +914,7 @@
       }, duration);
     }
 
-    // ---------------------------------------------------------
-    // 5. RENDERIZAÇÃO PRINCIPAL
-    // ---------------------------------------------------------
+    // RENDERIZAÇÃO PRINCIPAL
     function renderAll() {
       renderPeriodHeader();
       renderSummaryCards();
@@ -939,14 +949,22 @@
     }
 
     function renderSummaryCards() {
-      const totalBalance = state.accounts.reduce((acc, a) => acc + getAccountBalance(a.id), 0);
+      // Separa contas correntes das Reservas de Emergência
+      const totalBalance = state.accounts
+        .filter(a => !a.isEmergencyReserve)
+        .reduce((acc, a) => acc + getAccountBalance(a.id), 0);
+
+      const emergencyBalance = state.accounts
+        .filter(a => a.isEmergencyReserve)
+        .reduce((acc, a) => acc + getAccountBalance(a.id), 0);
+
       const txs = getTransactionsInViewPeriod();
       const pk = getPeriodKey(viewYear, viewMonth);
 
       let income = 0;
       let expense = 0;
       for (const tx of txs) {
-        if (tx.isInvoicePayment) continue; // Não duplica despesas nos totais
+        if (tx.isInvoicePayment) continue;
         if (tx.type === 'income') income += Number(tx.amount);
         else expense += Number(tx.amount);
       }
@@ -959,6 +977,7 @@
       }
 
       document.getElementById('summaryTotalBalance').textContent = formatBRL(totalBalance);
+      document.getElementById('summaryEmergencyBalance').textContent = formatBRL(emergencyBalance);
       document.getElementById('summaryIncome').textContent = formatBRL(income);
       document.getElementById('summaryExpense').textContent = formatBRL(expense);
       document.getElementById('summaryInvoice').textContent = formatBRL(totalInvoiceOpen);
@@ -973,22 +992,43 @@
       if (state.accounts.length === 0) {
         container.innerHTML = `
           <div class="text-center py-6 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Nenhuma conta bancária cadastrada.</p>
-            <button type="button" onclick="openAccountModal()" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-              + Cadastrar primeira conta
-            </button>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Nenhum banco ou reserva cadastrada.</p>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button type="button" onclick="openAccountModal(null, false)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                + Cadastrar primeiro banco
+              </button>
+              <span class="text-slate-300 dark:text-slate-700">|</span>
+              <button type="button" onclick="openAccountModal(null, true)" class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline">
+                🛡️ + Reserva de Emergência
+              </button>
+            </div>
           </div>`;
         return;
       }
 
-      container.innerHTML = state.accounts.map(acc => {
+      // Ordena: contas normais primeiro, depois reservas
+      const sorted = [...state.accounts].sort((a, b) => Number(Boolean(a.isEmergencyReserve)) - Number(Boolean(b.isEmergencyReserve)));
+
+      container.innerHTML = sorted.map(acc => {
         const balance = getAccountBalance(acc.id);
-        const balClass = balance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+        const isRes = Boolean(acc.isEmergencyReserve);
+        const cardStyle = isRes
+          ? 'bg-teal-50/60 dark:bg-teal-950/30 border-teal-200 dark:border-teal-800/70'
+          : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/60';
+        const balClass = isRes
+          ? 'text-teal-700 dark:text-teal-300'
+          : (balance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400');
+        const badge = isRes
+          ? `<span class="ml-1.5 px-1.5 py-0.5 text-[10px] rounded-md bg-teal-100 dark:bg-teal-900/70 text-teal-700 dark:text-teal-300 font-semibold">🛡️ Reserva</span>`
+          : '';
+
         return `
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 flex items-center justify-between gap-3">
+          <div class="p-3.5 rounded-xl border ${cardStyle} flex items-center justify-between gap-3">
             <div class="min-w-0">
-              <div class="font-semibold text-sm truncate">${escapeHtml(acc.name)}</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400">Inicial: ${formatBRL(acc.initialBalance)}</div>
+              <div class="font-semibold text-sm truncate flex items-center flex-wrap gap-0.5">${escapeHtml(acc.name)}${badge}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                Inicial: ${formatBRL(acc.initialBalance)}${isRes ? ' • Separada do total disponível' : ''}
+              </div>
             </div>
             <div class="flex items-center gap-3 shrink-0">
               <span class="font-bold text-sm ${balClass}">${formatBRL(balance)}</span>
@@ -1085,22 +1125,25 @@
       const filterSource = document.getElementById('filterSource');
       const prevSource = filterSource.value;
       filterSource.innerHTML = '<option value="all">Todas as contas/cartões</option>';
-      if (state.accounts.length) {
+      const normalAccounts = state.accounts.filter(a => !a.isEmergencyReserve);
+      const reserveAccounts = state.accounts.filter(a => a.isEmergencyReserve);
+
+      if (normalAccounts.length) {
         const g1 = document.createElement('optgroup');
         g1.label = 'Contas Bancárias';
-        state.accounts.forEach(a => {
-          const o = new Option(`🏦 ${a.name}`, `account:${a.id}`);
-          g1.appendChild(o);
-        });
+        normalAccounts.forEach(a => g1.appendChild(new Option(`🏦 ${a.name}`, `account:${a.id}`)));
         filterSource.appendChild(g1);
+      }
+      if (reserveAccounts.length) {
+        const gr = document.createElement('optgroup');
+        gr.label = 'Reserva de Emergência';
+        reserveAccounts.forEach(a => gr.appendChild(new Option(`🛡️ ${a.name}`, `account:${a.id}`)));
+        filterSource.appendChild(gr);
       }
       if (state.cards.length) {
         const g2 = document.createElement('optgroup');
         g2.label = 'Cartões de Crédito';
-        state.cards.forEach(c => {
-          const o = new Option(`💳 ${c.name}`, `card:${c.id}`);
-          g2.appendChild(o);
-        });
+        state.cards.forEach(c => g2.appendChild(new Option(`💳 ${c.name}`, `card:${c.id}`)));
         filterSource.appendChild(g2);
       }
       if ([...filterSource.options].some(o => o.value === prevSource)) {
@@ -1176,7 +1219,8 @@
         const sourceObj = isCard
           ? state.cards.find(c => c.id === tx.sourceId)
           : state.accounts.find(a => a.id === tx.sourceId);
-        const sourceLabel = sourceObj ? `${isCard ? '💳' : '🏦'} ${escapeHtml(sourceObj.name)}` : '—';
+        const icon = isCard ? '💳' : (sourceObj && sourceObj.isEmergencyReserve ? '🛡️' : '🏦');
+        const sourceLabel = sourceObj ? `${icon} ${escapeHtml(sourceObj.name)}` : '—';
         const invLabel = isCard ? formatPeriodLabel(getTxEffectivePeriod(tx)) : '—';
         const instBadge = tx.installmentTotal > 1
           ? `<span class="ml-1.5 px-1.5 py-0.5 text-[10px] rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-semibold">${tx.installmentNumber}/${tx.installmentTotal}</span>`
@@ -1212,7 +1256,6 @@
       const textColor = isDark ? '#cbd5e1' : '#334155';
       const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
 
-      // 1) Despesas por Categoria
       const txs = getTransactionsInViewPeriod().filter(tx => tx.type === 'expense' && !tx.isInvoicePayment);
       const catTotals = {};
       for (const tx of txs) {
@@ -1261,7 +1304,6 @@
         });
       }
 
-      // 2) Saldo / Fatura por Banco ou Cartão
       const pk = getPeriodKey(viewYear, viewMonth);
       const balLabels = [];
       const balValues = [];
@@ -1269,9 +1311,10 @@
 
       state.accounts.forEach(a => {
         const val = getAccountBalance(a.id);
-        balLabels.push(`🏦 ${a.name}`);
+        const icon = a.isEmergencyReserve ? '🛡️' : '🏦';
+        balLabels.push(`${icon} ${a.name}`);
         balValues.push(val);
-        balColors.push(val >= 0 ? '#10b981' : '#f43f5e');
+        balColors.push(a.isEmergencyReserve ? '#14b8a6' : (val >= 0 ? '#10b981' : '#f43f5e'));
       });
       state.cards.forEach(c => {
         const inv = showAllPeriods ? getCardUsedLimit(c.id) : getCardInvoiceAmount(c.id, pk, false);
@@ -1353,23 +1396,24 @@
       }
     }
 
-    // ---------------------------------------------------------
-    // 6. CRUD DE CONTAS BANCÁRIAS
-    // ---------------------------------------------------------
-    function openAccountModal(id = null) {
+    // CRUD DE CONTAS BANCÁRIAS E RESERVA DE EMERGÊNCIA
+    function openAccountModal(id = null, defaultEmergency = false) {
       const form = document.getElementById('formAccount');
       form.reset();
       if (id) {
         const acc = state.accounts.find(a => a.id === id);
         if (!acc) return;
-        document.getElementById('modalAccountTitle').textContent = 'Editar Conta Bancária';
+        document.getElementById('modalAccountTitle').textContent = acc.isEmergencyReserve ? 'Editar Reserva de Emergência' : 'Editar Banco / Conta';
         document.getElementById('accountId').value = acc.id;
         document.getElementById('accountName').value = acc.name;
         document.getElementById('accountInitialBalance').value = acc.initialBalance;
+        document.getElementById('accountIsEmergency').checked = Boolean(acc.isEmergencyReserve);
       } else {
-        document.getElementById('modalAccountTitle').textContent = 'Nova Conta Bancária';
+        document.getElementById('modalAccountTitle').textContent = defaultEmergency ? 'Nova Reserva de Emergência' : 'Novo Banco / Conta';
         document.getElementById('accountId').value = '';
+        document.getElementById('accountName').value = defaultEmergency ? 'Reserva de Emergência' : '';
         document.getElementById('accountInitialBalance').value = '0';
+        document.getElementById('accountIsEmergency').checked = Boolean(defaultEmergency);
       }
       openModal('modalAccount');
     }
@@ -1379,15 +1423,20 @@
       const id = document.getElementById('accountId').value;
       const name = document.getElementById('accountName').value.trim();
       const initialBalance = Number(document.getElementById('accountInitialBalance').value) || 0;
+      const isEmergencyReserve = document.getElementById('accountIsEmergency').checked;
       if (!name) return;
 
       if (id) {
         const acc = state.accounts.find(a => a.id === id);
-        if (acc) { acc.name = name; acc.initialBalance = initialBalance; }
-        showToast('Conta atualizada!', 'success');
+        if (acc) {
+          acc.name = name;
+          acc.initialBalance = initialBalance;
+          acc.isEmergencyReserve = isEmergencyReserve;
+        }
+        showToast(isEmergencyReserve ? 'Reserva atualizada!' : 'Banco atualizado!', 'success');
       } else {
-        state.accounts.push({ id: uid('acc'), name, initialBalance });
-        showToast('Conta cadastrada!', 'success');
+        state.accounts.push({ id: uid('acc'), name, initialBalance, isEmergencyReserve });
+        showToast(isEmergencyReserve ? 'Reserva de Emergência criada!' : 'Novo banco cadastrado!', 'success');
       }
       saveState();
       closeModal('modalAccount');
@@ -1401,12 +1450,10 @@
       state.transactions = state.transactions.filter(t => !(t.sourceType === 'account' && t.sourceId === id));
       saveState();
       renderAll();
-      showToast(`Conta "${acc.name}" excluída.`, 'info');
+      showToast(`"${acc.name}" excluída.`, 'info');
     }
 
-    // ---------------------------------------------------------
-    // 7. CRUD DE CARTÕES DE CRÉDITO
-    // ---------------------------------------------------------
+    // CRUD DE CARTÕES DE CRÉDITO
     function openCardModal(id = null) {
       document.getElementById('formCard').reset();
       if (id) {
@@ -1457,12 +1504,12 @@
       showToast(`Cartão "${c.name}" excluído.`, 'info');
     }
 
-    // ---------------------------------------------------------
-    // 8. PAGAMENTO DE FATURA (SEM DUPLICAR DESPESAS)
-    // ---------------------------------------------------------
+    // PAGAMENTO DE FATURA
     function openPayInvoiceModal(cardId, periodKey) {
-      if (state.accounts.length === 0) {
-        showToast('Cadastre uma conta bancária antes de pagar a fatura.', 'warning');
+      const normalAccounts = state.accounts.filter(a => !a.isEmergencyReserve);
+      const selectableAccounts = normalAccounts.length > 0 ? normalAccounts : state.accounts;
+      if (selectableAccounts.length === 0) {
+        showToast('Cadastre um banco antes de pagar a fatura.', 'warning');
         openAccountModal();
         return;
       }
@@ -1477,7 +1524,7 @@
       document.getElementById('payDate').value = todayISO();
 
       const sel = document.getElementById('payFromAccount');
-      sel.innerHTML = state.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)} (${formatBRL(getAccountBalance(a.id))})</option>`).join('');
+      sel.innerHTML = selectableAccounts.map(a => `<option value="${a.id}">${a.isEmergencyReserve ? '🛡️ ' : '🏦 '}${escapeHtml(a.name)} (${formatBRL(getAccountBalance(a.id))})</option>`).join('');
 
       openModal('modalPayInvoice');
     }
@@ -1492,7 +1539,6 @@
       const card = state.cards.find(c => c.id === cardId);
       if (!card || !accountId || amount <= 0) return;
 
-      // 1. Marca todas as despesas pendentes desta fatura como pagas
       for (const tx of state.transactions) {
         if (tx.sourceType === 'card' && tx.sourceId === cardId && !tx.isInvoicePayment) {
           if (tx.type === 'expense' && getTxEffectivePeriod(tx) === periodKey && tx.status === 'pending') {
@@ -1501,7 +1547,6 @@
         }
       }
 
-      // 2. Cria lançamento de débito na conta bancária com flag isInvoicePayment = true
       state.transactions.push({
         id: uid('tx'),
         type: 'expense',
@@ -1525,9 +1570,7 @@
       showToast('Fatura paga com sucesso!', 'success');
     });
 
-    // ---------------------------------------------------------
-    // 9. CRUD DE MOVIMENTAÇÕES E PARCELAS VINCULADAS
-    // ---------------------------------------------------------
+    // CRUD DE MOVIMENTAÇÕES
     function setTxTypeUI(type) {
       document.getElementById('txType').value = type;
       const btnExp = document.getElementById('btnTypeExpense');
@@ -1548,11 +1591,20 @@
 
       const srcSel = document.getElementById('txSource');
       srcSel.innerHTML = '';
-      if (state.accounts.length) {
+      const normalAccounts = state.accounts.filter(a => !a.isEmergencyReserve);
+      const reserveAccounts = state.accounts.filter(a => a.isEmergencyReserve);
+
+      if (normalAccounts.length) {
         const g1 = document.createElement('optgroup');
         g1.label = 'Contas Bancárias';
-        state.accounts.forEach(a => g1.appendChild(new Option(`🏦 ${a.name}`, `account:${a.id}`)));
+        normalAccounts.forEach(a => g1.appendChild(new Option(`🏦 ${a.name}`, `account:${a.id}`)));
         srcSel.appendChild(g1);
+      }
+      if (reserveAccounts.length) {
+        const gr = document.createElement('optgroup');
+        gr.label = 'Reserva de Emergência';
+        reserveAccounts.forEach(a => gr.appendChild(new Option(`🛡️ ${a.name}`, `account:${a.id}`)));
+        srcSel.appendChild(gr);
       }
       if (state.cards.length) {
         const g2 = document.createElement('optgroup');
@@ -1581,7 +1633,7 @@
 
     function openTxModal(txToEdit = null, editScope = 'single') {
       if (state.accounts.length === 0 && state.cards.length === 0) {
-        showToast('Cadastre primeiro uma conta ou cartão.', 'warning');
+        showToast('Cadastre primeiro um banco ou cartão.', 'warning');
         openAccountModal();
         return;
       }
@@ -1712,10 +1764,8 @@
     function openScopeModal(title, desc, onSingle, onFuture) {
       document.getElementById('modalScopeTitle').textContent = title;
       document.getElementById('modalScopeDesc').textContent = desc;
-      const btnSingle = document.getElementById('btnScopeSingle');
-      const btnFuture = document.getElementById('btnScopeFuture');
-      btnSingle.onclick = () => { closeModal('modalScope'); onSingle(); };
-      btnFuture.onclick = () => { closeModal('modalScope'); onFuture(); };
+      document.getElementById('btnScopeSingle').onclick = () => { closeModal('modalScope'); onSingle(); };
+      document.getElementById('btnScopeFuture').onclick = () => { closeModal('modalScope'); onFuture(); };
       openModal('modalScope');
     }
 
@@ -1779,9 +1829,7 @@
       }
     }
 
-    // ---------------------------------------------------------
-    // 10. CATEGORIAS PERSONALIZADAS
-    // ---------------------------------------------------------
+    // CATEGORIAS PERSONALIZADAS
     function openCategoriesModal() {
       renderCategoriesList();
       openModal('modalCategories');
@@ -1825,9 +1873,7 @@
       populateFilterSelects();
     }
 
-    // ---------------------------------------------------------
-    // 11. BACKUP JSON & CSV
-    // ---------------------------------------------------------
+    // BACKUP JSON & CSV
     function downloadFile(content, filename, mimeType) {
       const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
@@ -1868,7 +1914,7 @@
           const stats = document.getElementById('importPreviewStats');
           stats.innerHTML = `
             <div class="flex justify-between"><span>Versão do esquema:</span><strong>v${data.schemaVersion || 1}</strong></div>
-            <div class="flex justify-between"><span>Contas bancárias:</span><strong>${data.accounts.length}</strong></div>
+            <div class="flex justify-between"><span>Contas bancárias / reservas:</span><strong>${data.accounts.length}</strong></div>
             <div class="flex justify-between"><span>Cartões de crédito:</span><strong>${(data.cards || []).length}</strong></div>
             <div class="flex justify-between"><span>Movimentações:</span><strong>${data.transactions.length}</strong></div>
             <div class="flex justify-between"><span>Categorias:</span><strong>${(data.categories || []).length}</strong></div>
@@ -1925,7 +1971,6 @@
       showToast('Dados substituídos pelo backup!', 'success');
     });
 
-    // Exportar CSV
     document.getElementById('btnExportCsv').addEventListener('click', () => {
       const headers = ['id', 'data', 'tipo', 'descricao', 'categoria', 'valor', 'status', 'origemTipo', 'origemNome', 'fatura', 'parcela', 'totalParcelas'];
       const rows = state.transactions.map(tx => {
@@ -1952,7 +1997,6 @@
       showToast('CSV exportado!', 'success');
     });
 
-    // Importar CSV
     document.getElementById('btnImportCsvTrigger').addEventListener('click', () => {
       document.getElementById('inputImportCsv').click();
     });
@@ -2005,12 +2049,11 @@
       reader.readAsText(file);
     });
 
-    // ---------------------------------------------------------
-    // 12. DADOS DE EXEMPLO & LIMPAR TUDO
-    // ---------------------------------------------------------
+    // DADOS DE EXEMPLO (incluindo Reserva de Emergência)
     function loadSampleData() {
-      const acc1 = { id: 'acc_demo_1', name: 'Nubank Conta', initialBalance: 4200 };
-      const acc2 = { id: 'acc_demo_2', name: 'Itaú', initialBalance: 1850 };
+      const acc1 = { id: 'acc_demo_1', name: 'Nubank Conta', initialBalance: 4200, isEmergencyReserve: false };
+      const acc2 = { id: 'acc_demo_2', name: 'Itaú', initialBalance: 1850, isEmergencyReserve: false };
+      const res1 = { id: 'acc_demo_res', name: 'Reserva de Emergência', initialBalance: 10000, isEmergencyReserve: true };
       const card1 = { id: 'card_demo_1', name: 'Nubank Roxinho', limit: 6000, closingDay: 20, dueDay: 27 };
       const pk = getPeriodKey(viewYear, viewMonth);
       const dayStr = d => `${pk}-${String(d).padStart(2, '0')}`;
@@ -2019,7 +2062,7 @@
       state = {
         schemaVersion: 2,
         lastBackupAt: state.lastBackupAt,
-        accounts: [acc1, acc2],
+        accounts: [acc1, acc2, res1],
         cards: [card1],
         categories: [...DEFAULT_CATEGORIES],
         transactions: [
@@ -2072,7 +2115,6 @@
       showToast('Dados de exemplo carregados!', 'success');
     }
 
-    // Limpar tudo com confirmação reforçada
     document.getElementById('btnClearAllTrigger').addEventListener('click', () => {
       document.getElementById('inputConfirmClear').value = '';
       const btn = document.getElementById('btnConfirmClearAll');
@@ -2097,9 +2139,7 @@
       showToast('Todos os dados foram apagados.', 'info');
     });
 
-    // ---------------------------------------------------------
-    // 13. EVENTOS DE NAVEGAÇÃO E FILTROS
-    // ---------------------------------------------------------
+    // EVENTOS DE NAVEGAÇÃO E FILTROS
     document.getElementById('btnPrevMonth').addEventListener('click', () => {
       showAllPeriods = false;
       viewMonth--;
@@ -2125,7 +2165,9 @@
     });
 
     document.getElementById('btnNewTx').addEventListener('click', () => openTxModal());
-    document.getElementById('btnAddAccount').addEventListener('click', () => openAccountModal());
+    document.getElementById('btnHeaderNewBank').addEventListener('click', () => openAccountModal(null, false));
+    document.getElementById('btnAddAccount').addEventListener('click', () => openAccountModal(null, false));
+    document.getElementById('btnAddEmergency').addEventListener('click', () => openAccountModal(null, true));
     document.getElementById('btnAddCard').addEventListener('click', () => openCardModal());
     document.getElementById('btnManageCategories').addEventListener('click', () => openCategoriesModal());
 
@@ -2134,7 +2176,6 @@
       el.addEventListener(id === 'filterSearch' ? 'input' : 'change', renderTransactionsTable);
     });
 
-    // Inicialização
     initTheme();
     renderAll();
   </script>
