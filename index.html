@@ -103,6 +103,11 @@
 
       <!-- Ações Rápidas -->
       <div class="flex items-center gap-2 order-2 sm:order-3">
+        <button id="btnHeaderTransfer" type="button" title="Transferir entre contas e reserva"
+          class="px-3 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-sm font-medium flex items-center gap-1.5 transition">
+          <span>⇄</span>
+          <span class="hidden md:inline">Transferir</span>
+        </button>
         <button id="btnHeaderNewBank" type="button" title="Acrescentar novo banco"
           class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 dark:hover:text-indigo-400 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-sm font-medium flex items-center gap-1.5 transition">
           <span>🏦</span>
@@ -155,7 +160,7 @@
           <span class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">↗️</span>
         </div>
         <div id="summaryIncome" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 tracking-tight">R$ 0,00</div>
-        <p id="summaryIncomeSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">No período selecionado</p>
+        <p id="summaryIncomeSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Sem contar transferências</p>
       </div>
 
       <!-- Despesas do Período -->
@@ -165,7 +170,7 @@
           <span class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">↘️</span>
         </div>
         <div id="summaryExpense" class="text-2xl font-bold text-rose-600 dark:text-rose-400 tracking-tight">R$ 0,00</div>
-        <p id="summaryExpenseSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Contas + faturas (sem duplicar)</p>
+        <p id="summaryExpenseSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Sem faturas e transferências</p>
       </div>
 
       <!-- Faturas do Mês -->
@@ -187,7 +192,11 @@
           <h2 class="text-base font-bold flex items-center gap-2">
             <span>🏦</span> Contas Bancárias & Reserva
           </h2>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnTransferSection" type="button"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-950/60 text-slate-700 dark:text-slate-200 hover:text-teal-700 dark:hover:text-teal-300 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition">
+              ⇄ Transferir
+            </button>
             <button id="btnAddEmergency" type="button"
               class="px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-xs font-semibold transition">
               🛡️ + Reserva
@@ -223,7 +232,7 @@
         <div class="flex items-center justify-between mb-4">
           <div>
             <h2 class="text-base font-bold">Despesas por Categoria</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Exclui pagamentos de fatura para evitar duplicidade</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Exclui pagamentos de fatura e transferências internas</p>
           </div>
         </div>
         <div class="relative h-64 w-full flex items-center justify-center">
@@ -408,12 +417,67 @@
   <!-- Rodapé com lembrete de backup -->
   <footer class="border-t border-slate-200 dark:border-slate-800 py-4 px-4 sm:px-6 lg:px-8 text-center">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-      <span>FinançaPro v2.1 — Dados armazenados localmente no navegador (<code>localStorage</code>)</span>
+      <span>FinançaPro v2.2 — Dados armazenados localmente no navegador (<code>localStorage</code>)</span>
       <span id="backupReminderLabel" class="font-medium">Último backup: nunca realizado — faça um backup</span>
     </div>
   </footer>
 
   <!-- ================= MODAIS ================= -->
+
+  <!-- Modal: Transferência entre Contas e Reserva de Emergência -->
+  <div id="modalTransfer" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 modal-backdrop p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-xl p-6">
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="text-lg font-bold flex items-center gap-2"><span>⇄</span> Transferir entre Contas</h3>
+        <button type="button" onclick="closeModal('modalTransfer')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Movimente valores entre bancos e sua Reserva de Emergência sem afetar receitas ou despesas do mês.</p>
+      <form id="formTransfer" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Conta de Origem (de onde sai)</label>
+          <select id="transferFrom" required
+            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+        </div>
+
+        <div class="flex justify-center -my-2">
+          <button type="button" id="btnSwapTransfer" title="Inverter origem e destino"
+            class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-sm transition">
+            ⇅
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Conta de Destino (para onde vai)</label>
+          <select id="transferTo" required
+            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Valor (R$)</label>
+            <input id="transferAmount" type="number" step="0.01" min="0.01" required placeholder="0.00"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Data</label>
+            <input id="transferDate" type="date" required
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Observação / Descrição (opcional)</label>
+          <input id="transferDesc" type="text" placeholder="Ex.: Aporte mensal na reserva, resgate..."
+            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modalTransfer')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white">Confirmar Transferência</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Modal: Conta Bancária / Reserva de Emergência -->
   <div id="modalAccount" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 modal-backdrop p-4">
@@ -432,7 +496,6 @@
             class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
-        <!-- Opção de Reserva de Emergência -->
         <label class="flex items-start gap-3 p-3 rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800/70 cursor-pointer select-none">
           <input id="accountIsEmergency" type="checkbox" class="mt-0.5 rounded border-teal-400 text-teal-600 focus:ring-teal-500" />
           <div class="text-xs">
@@ -669,7 +732,7 @@
     const THEME_KEY = 'financapro_theme';
     const DEFAULT_CATEGORIES = [
       'Alimentação', 'Transporte', 'Moradia', 'Saúde',
-      'Lazer', 'Salário', 'Investimentos', 'Reserva', 'Outros'
+      'Lazer', 'Salário', 'Investimentos', 'Reserva', 'Transferência', 'Outros'
     ];
     const MONTH_NAMES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
     const CHART_COLORS = [
@@ -964,7 +1027,8 @@
       let income = 0;
       let expense = 0;
       for (const tx of txs) {
-        if (tx.isInvoicePayment) continue;
+        // Ignora pagamentos de fatura e transferências internas para não distorcer receitas/despesas
+        if (tx.isInvoicePayment || tx.isTransfer) continue;
         if (tx.type === 'income') income += Number(tx.amount);
         else expense += Number(tx.amount);
       }
@@ -1006,7 +1070,6 @@
         return;
       }
 
-      // Ordena: contas normais primeiro, depois reservas
       const sorted = [...state.accounts].sort((a, b) => Number(Boolean(a.isEmergencyReserve)) - Number(Boolean(b.isEmergencyReserve)));
 
       container.innerHTML = sorted.map(acc => {
@@ -1030,9 +1093,11 @@
                 Inicial: ${formatBRL(acc.initialBalance)}${isRes ? ' • Separada do total disponível' : ''}
               </div>
             </div>
-            <div class="flex items-center gap-3 shrink-0">
+            <div class="flex items-center gap-2 shrink-0">
               <span class="font-bold text-sm ${balClass}">${formatBRL(balance)}</span>
               <div class="flex gap-1">
+                <button type="button" onclick="openTransferModal('${acc.id}')" title="Transferir desta conta"
+                  class="p-1.5 rounded-lg hover:bg-teal-100 dark:hover:bg-teal-950 text-teal-600 dark:text-teal-400 text-xs font-bold">⇄</button>
                 <button type="button" onclick="openAccountModal('${acc.id}')" title="Editar"
                   class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 text-xs">✏️</button>
                 <button type="button" onclick="deleteAccount('${acc.id}')" title="Excluir"
@@ -1198,6 +1263,7 @@
       let fIncome = 0;
       let fExpense = 0;
       for (const tx of list) {
+        if (tx.isTransfer) continue;
         if (tx.type === 'income') fIncome += Number(tx.amount);
         else fExpense += Number(tx.amount);
       }
@@ -1231,20 +1297,25 @@
         const payTag = tx.isInvoicePayment
           ? `<span class="ml-1.5 px-1.5 py-0.5 text-[10px] rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-medium">Pgto Fatura</span>`
           : '';
-        const amtClass = tx.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+        const transferTag = tx.isTransfer
+          ? `<span class="ml-1.5 px-1.5 py-0.5 text-[10px] rounded bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 font-semibold">⇄ Transferência</span>`
+          : '';
+        const amtClass = tx.isTransfer
+          ? 'text-teal-600 dark:text-teal-400'
+          : (tx.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400');
         const amtPrefix = tx.type === 'income' ? '+' : '-';
 
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
             <td class="py-3 px-2 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">${formatDateBR(tx.date)}</td>
-            <td class="py-3 px-2 font-medium">${escapeHtml(tx.description)}${instBadge}${payTag}</td>
+            <td class="py-3 px-2 font-medium">${escapeHtml(tx.description)}${instBadge}${payTag}${transferTag}</td>
             <td class="py-3 px-2 text-xs text-slate-600 dark:text-slate-300">${escapeHtml(tx.category)}</td>
             <td class="py-3 px-2 text-xs whitespace-nowrap">${sourceLabel}</td>
             <td class="py-3 px-2 text-xs whitespace-nowrap text-slate-500 dark:text-slate-400">${invLabel}</td>
             <td class="py-3 px-2">${statusBadge}</td>
             <td class="py-3 px-2 text-right font-bold whitespace-nowrap ${amtClass}">${amtPrefix} ${formatBRL(tx.amount)}</td>
             <td class="py-3 px-2 text-center whitespace-nowrap">
-              <button type="button" onclick="requestEditTx('${tx.id}')" title="Editar" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-xs">✏️</button>
+              ${!tx.isTransfer ? `<button type="button" onclick="requestEditTx('${tx.id}')" title="Editar" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-xs">✏️</button>` : ''}
               <button type="button" onclick="requestDeleteTx('${tx.id}')" title="Excluir" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-500 text-xs">🗑️</button>
             </td>
           </tr>`;
@@ -1256,7 +1327,7 @@
       const textColor = isDark ? '#cbd5e1' : '#334155';
       const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
 
-      const txs = getTransactionsInViewPeriod().filter(tx => tx.type === 'expense' && !tx.isInvoicePayment);
+      const txs = getTransactionsInViewPeriod().filter(tx => tx.type === 'expense' && !tx.isInvoicePayment && !tx.isTransfer);
       const catTotals = {};
       for (const tx of txs) {
         catTotals[tx.category] = (catTotals[tx.category] || 0) + Number(tx.amount);
@@ -1395,6 +1466,115 @@
         el.className = 'font-medium text-amber-600 dark:text-amber-400';
       }
     }
+
+    // ---------------------------------------------------------
+    // TRANSFERÊNCIAS ENTRE CONTAS E RESERVA DE EMERGÊNCIA
+    // ---------------------------------------------------------
+    function openTransferModal(defaultFromId = null) {
+      if (state.accounts.length < 2) {
+        showToast('Cadastre pelo menos 2 contas (ou 1 banco + 1 reserva) para transferir.', 'warning');
+        return;
+      }
+      document.getElementById('formTransfer').reset();
+      document.getElementById('transferDate').value = todayISO();
+
+      const fromSel = document.getElementById('transferFrom');
+      const toSel = document.getElementById('transferTo');
+
+      const optionsHtml = state.accounts.map(a => {
+        const icon = a.isEmergencyReserve ? '🛡️' : '🏦';
+        return `<option value="${a.id}">${icon} ${escapeHtml(a.name)} (${formatBRL(getAccountBalance(a.id))})</option>`;
+      }).join('');
+
+      fromSel.innerHTML = optionsHtml;
+      toSel.innerHTML = optionsHtml;
+
+      if (defaultFromId && state.accounts.some(a => a.id === defaultFromId)) {
+        fromSel.value = defaultFromId;
+      }
+      // Sugere um destino diferente da origem (prioriza reserva se saiu de banco comum)
+      const fallbackTo = state.accounts.find(a => a.id !== fromSel.value && a.isEmergencyReserve)
+        || state.accounts.find(a => a.id !== fromSel.value);
+      if (fallbackTo) toSel.value = fallbackTo.id;
+
+      openModal('modalTransfer');
+    }
+
+    document.getElementById('btnSwapTransfer').addEventListener('click', () => {
+      const fromSel = document.getElementById('transferFrom');
+      const toSel = document.getElementById('transferTo');
+      const temp = fromSel.value;
+      fromSel.value = toSel.value;
+      toSel.value = temp;
+    });
+
+    document.getElementById('formTransfer').addEventListener('submit', e => {
+      e.preventDefault();
+      const fromId = document.getElementById('transferFrom').value;
+      const toId = document.getElementById('transferTo').value;
+      const amount = Number(document.getElementById('transferAmount').value) || 0;
+      const date = document.getElementById('transferDate').value;
+      const customDesc = document.getElementById('transferDesc').value.trim();
+
+      if (!fromId || !toId || fromId === toId) {
+        showToast('Escolha contas de origem e destino diferentes.', 'warning');
+        return;
+      }
+      if (amount <= 0) return;
+
+      const fromAcc = state.accounts.find(a => a.id === fromId);
+      const toAcc = state.accounts.find(a => a.id === toId);
+      if (!fromAcc || !toAcc) return;
+
+      const transferGroupId = uid('trf');
+      const descOut = customDesc || `Transferência para ${toAcc.name}`;
+      const descIn = customDesc || `Transferência de ${fromAcc.name}`;
+
+      // Lançamento de saída na conta de origem
+      state.transactions.push({
+        id: uid('tx'),
+        type: 'expense',
+        description: descOut,
+        amount,
+        date,
+        category: 'Transferência',
+        sourceType: 'account',
+        sourceId: fromId,
+        status: 'paid',
+        installmentGroupId: null,
+        installmentNumber: 1,
+        installmentTotal: 1,
+        invoicePeriod: null,
+        isInvoicePayment: false,
+        isTransfer: true,
+        transferGroupId
+      });
+
+      // Lançamento de entrada na conta de destino
+      state.transactions.push({
+        id: uid('tx'),
+        type: 'income',
+        description: descIn,
+        amount,
+        date,
+        category: 'Transferência',
+        sourceType: 'account',
+        sourceId: toId,
+        status: 'paid',
+        installmentGroupId: null,
+        installmentNumber: 1,
+        installmentTotal: 1,
+        invoicePeriod: null,
+        isInvoicePayment: false,
+        isTransfer: true,
+        transferGroupId
+      });
+
+      saveState();
+      closeModal('modalTransfer');
+      renderAll();
+      showToast(`Transferência de ${formatBRL(amount)} concluída!`, 'success');
+    });
 
     // CRUD DE CONTAS BANCÁRIAS E RESERVA DE EMERGÊNCIA
     function openAccountModal(id = null, defaultEmergency = false) {
@@ -1786,7 +1966,10 @@
 
     function executeDeleteTx(tx, scope) {
       undoSnapshot = JSON.stringify(state.transactions);
-      if (scope === 'future' && tx.installmentGroupId) {
+      if (tx.isTransfer && tx.transferGroupId) {
+        // Exclui as duas pontas da transferência juntas para manter os saldos consistentes
+        state.transactions = state.transactions.filter(t => t.transferGroupId !== tx.transferGroupId);
+      } else if (scope === 'future' && tx.installmentGroupId) {
         state.transactions = state.transactions.filter(
           t => !(t.installmentGroupId === tx.installmentGroupId && t.installmentNumber >= tx.installmentNumber)
         );
@@ -1800,7 +1983,7 @@
       undoTimer = setTimeout(() => { undoSnapshot = null; }, 6500);
 
       showToast(
-        scope === 'future' ? 'Parcelas excluídas.' : 'Lançamento excluído.',
+        tx.isTransfer ? 'Transferência removida.' : (scope === 'future' ? 'Parcelas excluídas.' : 'Lançamento excluído.'),
         'info',
         () => {
           if (undoSnapshot) {
@@ -2165,6 +2348,8 @@
     });
 
     document.getElementById('btnNewTx').addEventListener('click', () => openTxModal());
+    document.getElementById('btnHeaderTransfer').addEventListener('click', () => openTransferModal());
+    document.getElementById('btnTransferSection').addEventListener('click', () => openTransferModal());
     document.getElementById('btnHeaderNewBank').addEventListener('click', () => openAccountModal(null, false));
     document.getElementById('btnAddAccount').addEventListener('click', () => openAccountModal(null, false));
     document.getElementById('btnAddEmergency').addEventListener('click', () => openAccountModal(null, true));
