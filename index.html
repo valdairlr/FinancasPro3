@@ -373,6 +373,23 @@
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 class="text-base font-bold">Backup & Portabilidade</h2>
+          </div>
+      </div>
+    </section>
+
+    <!-- Nuvem Supabase (FinançaPro) -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm mt-6">
+      <div id="nuvem-supabase" class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-salvar-nuvem" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+          ☁️ Salvar na nuvem
+        </button>
+        <button type="button" id="btn-carregar-nuvem" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+          📥 Carregar da nuvem
+        </button>
+        <span id="status-nuvem" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+      </div>
+    </section>
+  </main>
           <p class="text-xs text-slate-500 dark:text-slate-400">Os dados ficam salvos localmente neste navegador. Faça backups periódicos em JSON.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
