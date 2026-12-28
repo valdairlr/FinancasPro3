@@ -373,71 +373,59 @@
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 class="text-base font-bold">Backup & Portabilidade</h2>
-          </div>
+<!-- Backup, Portabilidade e Manutenção -->
+  <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-base font-bold">Backup & Portabilidade</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Os dados ficam salvos localmente neste navegador. Faça backups periódicos em JSON.</p>
       </div>
-    </section>
-
-    <!-- Nuvem Supabase (FinançaPro) -->
-    <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm mt-6">
-      <div id="nuvem-supabase" class="flex flex-wrap items-center gap-2">
-        <button type="button" id="btn-salvar-nuvem" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-          ☁️ Salvar na nuvem
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnExportJson" type="button"
+          class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+          ⬇️ Exportar Backup (.json)
         </button>
-        <button type="button" id="btn-carregar-nuvem" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
-          📥 Carregar da nuvem
+        <button id="btnImportJsonTrigger" type="button"
+          class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-xs font-semibold transition">
+          ⬆️ Importar Backup (.json)
         </button>
-        <span id="status-nuvem" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
-      </div>
-    </section>
-  </main>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Os dados ficam salvos localmente neste navegador. Faça backups periódicos em JSON.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btnExportJson" type="button"
-            class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
-            ⬇️ Exportar Backup (.json)
-          </button>
-          <button id="btnImportJsonTrigger" type="button"
-            class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-xs font-semibold transition">
-            ⬆️ Importar Backup (.json)
-          </button>
-          <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+        <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
 
-          <button id="btnExportCsv" type="button"
-            class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
-            📄 Exportar CSV
-          </button>
-          <button id="btnImportCsvTrigger" type="button"
-            class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
-            📥 Importar CSV
-          </button>
-          <input id="inputImportCsv" type="file" accept=".csv,text/csv" class="hidden" />
+        <button id="btnExportCsv" type="button"
+          class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+          📄 Exportar CSV
+        </button>
+        <button id="btnImportCsvTrigger" type="button"
+          class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+          📥 Importar CSV
+        </button>
+        <input id="inputImportCsv" type="file" accept=".csv,text/csv" class="hidden" />
 
-          <button type="button" data-action="load-sample"
-            class="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 hover:bg-amber-100 text-xs font-semibold transition">
-            ✨ Dados de exemplo
-          </button>
-          <button id="btnClearAllTrigger" type="button"
-            class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 hover:bg-rose-100 text-xs font-semibold transition">
-            🗑️ Limpar tudo
-          </button>
-        </div>
+        <button type="button" data-action="load-sample"
+          class="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 hover:bg-amber-100 text-xs font-semibold transition">
+          ✨ Dados de exemplo
+        </button>
+        <button id="btnClearAllTrigger" type="button"
+          class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 hover:bg-rose-100 text-xs font-semibold transition">
+          🗑️ Limpar tudo
+        </button>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
+
   <!-- Nuvem Supabase (FinançaPro) -->
-    <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm mt-6">
-      <div id="nuvem-supabase" class="flex flex-wrap items-center gap-2">
-        <button type="button" id="btn-salvar-nuvem" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-          ☁️ Salvar na nuvem
-        </button>
-        <button type="button" id="btn-carregar-nuvem" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
-          📥 Carregar da nuvem
-        </button>
-        <span id="status-nuvem" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
-      </div>
-    </section>
-  </main>
+  <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm mt-6">
+    <div id="nuvem-supabase" class="flex flex-wrap items-center gap-2">
+      <button type="button" id="btn-salvar-nuvem" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+        ☁️ Salvar na nuvem
+      </button>
+      <button type="button" id="btn-carregar-nuvem" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+        📥 Carregar da nuvem
+      </button>
+      <span id="status-nuvem" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+    </div>
+  </section>
+</main>
 
   <!-- Rodapé -->
   <footer class="border-t border-slate-200 dark:border-slate-800 py-4 px-4 sm:px-6 lg:px-8 text-center">
