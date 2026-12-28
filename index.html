@@ -103,6 +103,11 @@
 
       <!-- Ações Rápidas -->
       <div class="flex items-center gap-2 order-2 sm:order-3">
+        <button id="btnUndoLastAction" type="button" disabled title="Nenhuma ação para desfazer"
+          class="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-sm font-medium flex items-center gap-1.5 transition disabled:opacity-40 disabled:pointer-events-none max-w-[230px]">
+          <span class="shrink-0">↩️</span>
+          <span id="undoBtnLabel" class="hidden sm:inline max-w-[180px] truncate">Desfazer</span>
+        </button>
         <button id="btnHeaderTransfer" type="button" title="Transferir entre contas e reserva"
           class="px-3 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-sm font-medium flex items-center gap-1.5 transition">
           <span>⇄</span>
@@ -133,7 +138,6 @@
 
     <!-- Cards de Resumo (5 cards: inclui Reserva de Emergência separada) -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-      <!-- Saldo Total Disponível em Contas (NÃO soma Reserva de Emergência) -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Disponível</span>
@@ -143,7 +147,6 @@
         <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Contas correntes (sem reserva)</p>
       </div>
 
-      <!-- Reserva de Emergência (Separada do Total Disponível) -->
       <div class="bg-gradient-to-br from-teal-50 to-emerald-50/40 dark:from-teal-950/40 dark:to-slate-900 rounded-2xl p-5 border border-teal-200 dark:border-teal-800/70 shadow-sm">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-300">Reserva Emergência</span>
@@ -153,7 +156,6 @@
         <p class="text-[11px] text-teal-600/90 dark:text-teal-400/80 mt-1">Não soma no total disponível</p>
       </div>
 
-      <!-- Receitas do Período -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex items-center justify-between mb-2">
           <span id="summaryIncomeLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Receitas do Mês</span>
@@ -163,7 +165,6 @@
         <p id="summaryIncomeSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Sem contar transferências</p>
       </div>
 
-      <!-- Despesas do Período -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex items-center justify-between mb-2">
           <span id="summaryExpenseLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Despesas do Mês</span>
@@ -173,7 +174,6 @@
         <p id="summaryExpenseSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Sem faturas e transferências</p>
       </div>
 
-      <!-- Faturas do Mês -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex items-center justify-between mb-2">
           <span id="summaryInvoiceLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Faturas do Mês</span>
@@ -186,7 +186,6 @@
 
     <!-- Seção de Contas Bancárias / Reserva e Cartões de Crédito -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Contas Bancárias e Reserva de Emergência -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2 class="text-base font-bold flex items-center gap-2">
@@ -210,7 +209,6 @@
         <div id="accountsList" class="space-y-3 flex-1"></div>
       </div>
 
-      <!-- Cartões de Crédito -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-base font-bold flex items-center gap-2">
@@ -227,7 +225,6 @@
 
     <!-- Seção de Gráficos -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Gráfico 1: Despesas por Categoria -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
         <div class="flex items-center justify-between mb-4">
           <div>
@@ -241,14 +238,13 @@
             <span class="text-3xl mb-2">📊</span>
             <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Sem despesas neste período</p>
             <p class="text-xs text-slate-400 mt-1 mb-3">Adicione uma movimentação ou carregue dados de exemplo.</p>
-            <button type="button" onclick="loadSampleData()" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-semibold hover:bg-indigo-100 transition">
+            <button type="button" data-action="load-sample" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-semibold hover:bg-indigo-100 transition">
               Carregar dados de exemplo
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Gráfico 2: Saldo / Fatura por Banco ou Cartão -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
         <div class="flex items-center justify-between mb-4">
           <div>
@@ -262,10 +258,10 @@
             <span class="text-3xl mb-2">🏦</span>
             <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Nenhuma conta ou cartão cadastrado</p>
             <div class="flex flex-wrap gap-2 mt-3 justify-center">
-              <button type="button" onclick="openAccountModal()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
+              <button type="button" data-action="open-account" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
                 Cadastrar primeiro banco
               </button>
-              <button type="button" onclick="loadSampleData()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-200 transition">
+              <button type="button" data-action="load-sample" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-200 transition">
                 Carregar exemplo
               </button>
             </div>
@@ -354,26 +350,25 @@
         </table>
       </div>
 
-      <!-- Estado Vazio da Tabela -->
       <div id="txEmptyState" class="hidden py-10 text-center">
         <div class="text-4xl mb-2">🧾</div>
         <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Nenhuma movimentação encontrada</p>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">Ajuste os filtros ou comece registrando uma conta, cartão ou movimentação.</p>
         <div class="flex flex-wrap justify-center gap-2">
-          <button type="button" onclick="openAccountModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+          <button type="button" data-action="open-account" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
             + Cadastrar primeiro banco
           </button>
-          <button type="button" onclick="loadSampleData()" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 text-xs font-semibold transition">
+          <button type="button" data-action="load-sample" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 text-xs font-semibold transition">
             Carregar dados de exemplo
           </button>
-          <button type="button" onclick="openTxModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 text-xs font-semibold transition">
+          <button type="button" data-action="open-tx" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 text-xs font-semibold transition">
             + Nova movimentação
           </button>
         </div>
       </div>
     </section>
 
-    <!-- Seção de Backup, Portabilidade e Manutenção -->
+    <!-- Backup, Portabilidade e Manutenção -->
     <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -401,7 +396,7 @@
           </button>
           <input id="inputImportCsv" type="file" accept=".csv,text/csv" class="hidden" />
 
-          <button type="button" onclick="loadSampleData()"
+          <button type="button" data-action="load-sample"
             class="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 hover:bg-amber-100 text-xs font-semibold transition">
             ✨ Dados de exemplo
           </button>
@@ -414,22 +409,21 @@
     </section>
   </main>
 
-  <!-- Rodapé com lembrete de backup -->
+  <!-- Rodapé -->
   <footer class="border-t border-slate-200 dark:border-slate-800 py-4 px-4 sm:px-6 lg:px-8 text-center">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-      <span>FinançaPro v2.2 — Dados armazenados localmente no navegador (<code>localStorage</code>)</span>
+      <span>FinançaPro v2.3 — Dados armazenados localmente no navegador (<code>localStorage</code>)</span>
       <span id="backupReminderLabel" class="font-medium">Último backup: nunca realizado — faça um backup</span>
     </div>
   </footer>
 
   <!-- ================= MODAIS ================= -->
 
-  <!-- Modal: Transferência entre Contas e Reserva de Emergência -->
   <div id="modalTransfer" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 modal-backdrop p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-xl p-6">
       <div class="flex items-center justify-between mb-1">
         <h3 class="text-lg font-bold flex items-center gap-2"><span>⇄</span> Transferir entre Contas</h3>
-        <button type="button" onclick="closeModal('modalTransfer')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+        <button type="button" data-close="modalTransfer" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
       </div>
       <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Movimente valores entre bancos e sua Reserva de Emergência sem afetar receitas ou despesas do mês.</p>
       <form id="formTransfer" class="space-y-4">
@@ -472,14 +466,13 @@
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modalTransfer')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
+          <button type="button" data-close="modalTransfer" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
           <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white">Confirmar Transferência</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal: Conta Bancária / Reserva de Emergência -->
   <div id="modalAccount" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 modal-backdrop p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-xl p-6">
       <h3 id="modalAccountTitle" class="text-lg font-bold mb-4">Novo Banco / Conta</h3>
@@ -505,14 +498,13 @@
         </label>
 
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modalAccount')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
+          <button type="button" data-close="modalAccount" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
           <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Salvar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal: Cartão de Crédito -->
   <div id="modalCard" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 modal-backdrop p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-xl p-6">
       <h3 id="modalCardTitle" class="text-lg font-bold mb-4">Novo Cartão de Crédito</h3>
@@ -542,14 +534,13 @@
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modalCard')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
+          <button type="button" data-close="modalCard" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
           <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Salvar Cartão</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal: Movimentação -->
   <div id="modalTx" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 modal-backdrop p-4 overflow-y-auto">
     <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-lg border border-slate-200 dark:border-slate-800 shadow-xl p-6 my-8">
       <h3 id="modalTxTitle" class="text-lg font-bold mb-4">Nova Movimentação</h3>
@@ -557,7 +548,6 @@
         <input type="hidden" id="txId" />
         <input type="hidden" id="txEditScope" value="single" />
 
-        <!-- Tipo -->
         <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
           <button type="button" id="btnTypeExpense" class="py-2 rounded-lg text-sm font-semibold transition bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-sm">Despesa</button>
           <button type="button" id="btnTypeIncome" class="py-2 rounded-lg text-sm font-semibold transition text-slate-600 dark:text-slate-300">Receita</button>
@@ -587,7 +577,7 @@
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="text-xs font-semibold">Categoria</label>
-              <button type="button" onclick="openCategoriesModal()" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-medium">+ Nova</button>
+              <button type="button" data-action="open-categories" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-medium">+ Nova</button>
             </div>
             <select id="txCategory" required
               class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
@@ -618,14 +608,13 @@
         <p id="cardInvoiceHint" class="hidden text-xs bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-900"></p>
 
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modalTx')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
+          <button type="button" data-close="modalTx" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
           <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Salvar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal: Escopo de Parcelas (Editar / Excluir) -->
   <div id="modalScope" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 modal-backdrop p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-sm border border-slate-200 dark:border-slate-800 shadow-xl p-6 text-center">
       <div class="text-3xl mb-2">📑</div>
@@ -634,12 +623,11 @@
       <div class="flex flex-col gap-2">
         <button id="btnScopeSingle" type="button" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">Apenas esta parcela</button>
         <button id="btnScopeFuture" type="button" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition">Esta e as próximas</button>
-        <button type="button" onclick="closeModal('modalScope')" class="w-full py-2 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition mt-1">Cancelar</button>
+        <button type="button" data-close="modalScope" class="w-full py-2 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition mt-1">Cancelar</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Pagar Fatura -->
   <div id="modalPayInvoice" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 modal-backdrop p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-xl p-6">
       <h3 class="text-lg font-bold mb-1">Pagar Fatura</h3>
@@ -666,19 +654,18 @@
           Este pagamento debita a conta escolhida e marca as despesas desta fatura como <strong>pagas</strong>, sem duplicá-las nos gráficos de despesas por categoria.
         </p>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modalPayInvoice')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
+          <button type="button" data-close="modalPayInvoice" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
           <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Confirmar Pagamento</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal: Categorias Personalizadas -->
   <div id="modalCategories" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 modal-backdrop p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-xl p-6">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-bold">Categorias</h3>
-        <button type="button" onclick="closeModal('modalCategories')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+        <button type="button" data-close="modalCategories" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
       </div>
       <form id="formAddCategory" class="flex gap-2 mb-4">
         <input id="newCategoryName" type="text" required placeholder="Nova categoria (ex.: Pets, Educação)"
@@ -689,7 +676,6 @@
     </div>
   </div>
 
-  <!-- Modal: Pré-visualização de Importação JSON -->
   <div id="modalImportPreview" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 modal-backdrop p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-xl p-6">
       <h3 class="text-lg font-bold mb-2">Pré-visualização do Backup</h3>
@@ -699,11 +685,10 @@
         <button id="btnConfirmImportMerge" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">Mesclar (sem duplicar)</button>
         <button id="btnConfirmImportReplace" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white transition">Substituir tudo</button>
       </div>
-      <button type="button" onclick="closeModal('modalImportPreview')" class="w-full mt-2 py-2 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancelar</button>
+      <button type="button" data-close="modalImportPreview" class="w-full mt-2 py-2 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancelar</button>
     </div>
   </div>
 
-  <!-- Modal: Limpar Tudo (Confirmação Reforçada) -->
   <div id="modalClearAll" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 modal-backdrop p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-sm border border-slate-200 dark:border-slate-800 shadow-xl p-6">
       <div class="text-3xl text-center mb-2">⚠️</div>
@@ -714,7 +699,7 @@
       <input id="inputConfirmClear" type="text" placeholder="Digite LIMPAR" autocomplete="off"
         class="w-full px-3 py-2 text-sm text-center font-bold tracking-widest rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 mb-4 focus:outline-none focus:ring-2 focus:ring-rose-500" />
       <div class="flex gap-2">
-        <button type="button" onclick="closeModal('modalClearAll')" class="flex-1 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
+        <button type="button" data-close="modalClearAll" class="flex-1 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
         <button id="btnConfirmClearAll" type="button" disabled
           class="flex-1 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white opacity-50 cursor-not-allowed transition">
           Apagar Tudo
@@ -730,6 +715,7 @@
   <script>
     const STORAGE_KEY = 'financapro_v2_state';
     const THEME_KEY = 'financapro_theme';
+    const UNDO_LIMIT = 15;
     const DEFAULT_CATEGORIES = [
       'Alimentação', 'Transporte', 'Moradia', 'Saúde',
       'Lazer', 'Salário', 'Investimentos', 'Reserva', 'Transferência', 'Outros'
@@ -750,13 +736,12 @@
     let categoryChartInstance = null;
     let balanceChartInstance = null;
 
-    let undoSnapshot = null;
-    let undoTimer = null;
+    let undoStack = [];
     let pendingImportData = null;
 
     function createEmptyState() {
       return {
-        schemaVersion: 2,
+        schemaVersion: 2.3,
         lastBackupAt: null,
         accounts: [],
         cards: [],
@@ -771,7 +756,7 @@
         if (!raw) return createEmptyState();
         const parsed = JSON.parse(raw);
         return {
-          schemaVersion: 2,
+          schemaVersion: 2.3,
           lastBackupAt: parsed.lastBackupAt || null,
           accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
           cards: Array.isArray(parsed.cards) ? parsed.cards : [],
@@ -788,11 +773,82 @@
 
     function saveState() {
       try {
-        state.schemaVersion = 2;
+        state.schemaVersion = 2.3;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
         console.error('Erro ao salvar localStorage:', err);
         showToast('Erro ao salvar dados no navegador.', 'error');
+      }
+    }
+
+    function cloneStateSnapshot() {
+      return JSON.stringify({
+        schemaVersion: 2.3,
+        lastBackupAt: state.lastBackupAt,
+        accounts: state.accounts,
+        cards: state.cards,
+        categories: state.categories,
+        transactions: state.transactions
+      });
+    }
+
+    function recordUndo(label = 'ação') {
+      const snapshot = cloneStateSnapshot();
+      const last = undoStack[undoStack.length - 1];
+      if (last && last.snapshot === snapshot) return;
+
+      undoStack.push({ label, snapshot });
+      if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+      renderUndoButton();
+    }
+
+    function undoLastAction() {
+      const entry = undoStack.pop();
+      if (!entry) {
+        showToast('Nada para desfazer.', 'info');
+        renderUndoButton();
+        return;
+      }
+
+      let restored;
+      try {
+        restored = JSON.parse(entry.snapshot);
+      } catch (err) {
+        console.error('Falha ao restaurar snapshot:', err);
+        showToast('Não foi possível desfazer esta alteração.', 'error');
+        renderUndoButton();
+        return;
+      }
+
+      state = {
+        schemaVersion: 2.3,
+        lastBackupAt: restored.lastBackupAt || null,
+        accounts: Array.isArray(restored.accounts) ? restored.accounts : [],
+        cards: Array.isArray(restored.cards) ? restored.cards : [],
+        categories: Array.isArray(restored.categories) && restored.categories.length
+          ? restored.categories
+          : [...DEFAULT_CATEGORIES],
+        transactions: Array.isArray(restored.transactions) ? restored.transactions : []
+      };
+
+      saveState();
+      renderAll();
+      showToast(`Desfeito: ${entry.label}`, 'success');
+    }
+
+    function renderUndoButton() {
+      const btn = document.getElementById('btnUndoLastAction');
+      const lbl = document.getElementById('undoBtnLabel');
+      if (!btn) return;
+
+      const top = undoStack[undoStack.length - 1];
+      btn.disabled = !top;
+      btn.title = top
+        ? `Desfazer: ${top.label} (Ctrl+Z)`
+        : 'Nenhuma ação para desfazer';
+
+      if (lbl) {
+        lbl.textContent = top ? `Desfazer (${top.label})` : 'Desfazer';
       }
     }
 
@@ -905,11 +961,11 @@
         .replace(/"/g, '&quot;');
     }
 
-    // TEMA CLARO / ESCURO
     function applyTheme(theme) {
       const isDark = theme === 'dark';
       document.documentElement.classList.toggle('dark', isDark);
-      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      const icon = document.getElementById('themeIcon');
+      if (icon) icon.textContent = isDark ? '☀️' : '🌙';
       localStorage.setItem(THEME_KEY, theme);
       if (categoryChartInstance || balanceChartInstance) {
         renderCharts();
@@ -926,7 +982,6 @@
       }
     }
 
-    // MODAIS E TOASTS
     function openModal(id) {
       const el = document.getElementById(id);
       if (el) {
@@ -945,6 +1000,7 @@
 
     function showToast(message, type = 'info', undoCallback = null) {
       const container = document.getElementById('toastContainer');
+      if (!container) return;
       const toast = document.createElement('div');
       const colors = {
         success: 'bg-emerald-600 text-white',
@@ -977,7 +1033,6 @@
       }, duration);
     }
 
-    // RENDERIZAÇÃO PRINCIPAL
     function renderAll() {
       renderPeriodHeader();
       renderSummaryCards();
@@ -987,11 +1042,13 @@
       renderTransactionsTable();
       renderCharts();
       renderBackupReminder();
+      renderUndoButton();
     }
 
     function renderPeriodHeader() {
       const label = document.getElementById('currentPeriodLabel');
       const btnAll = document.getElementById('btnToggleAllPeriods');
+      if (!label || !btnAll) return;
       if (showAllPeriods) {
         label.textContent = 'Todos os Períodos';
         btnAll.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
@@ -1012,7 +1069,6 @@
     }
 
     function renderSummaryCards() {
-      // Separa contas correntes das Reservas de Emergência
       const totalBalance = state.accounts
         .filter(a => !a.isEmergencyReserve)
         .reduce((acc, a) => acc + getAccountBalance(a.id), 0);
@@ -1027,18 +1083,14 @@
       let income = 0;
       let expense = 0;
       for (const tx of txs) {
-        // Ignora pagamentos de fatura e transferências internas para não distorcer receitas/despesas
         if (tx.isInvoicePayment || tx.isTransfer) continue;
         if (tx.type === 'income') income += Number(tx.amount);
         else expense += Number(tx.amount);
       }
 
-      let totalInvoiceOpen = 0;
-      if (showAllPeriods) {
-        totalInvoiceOpen = state.cards.reduce((sum, c) => sum + getCardUsedLimit(c.id), 0);
-      } else {
-        totalInvoiceOpen = state.cards.reduce((sum, c) => sum + getCardInvoiceAmount(c.id, pk, true), 0);
-      }
+      const totalInvoiceOpen = showAllPeriods
+        ? state.cards.reduce((sum, c) => sum + getCardUsedLimit(c.id), 0)
+        : state.cards.reduce((sum, c) => sum + getCardInvoiceAmount(c.id, pk, true), 0);
 
       document.getElementById('summaryTotalBalance').textContent = formatBRL(totalBalance);
       document.getElementById('summaryEmergencyBalance').textContent = formatBRL(emergencyBalance);
@@ -1053,16 +1105,17 @@
 
     function renderAccounts() {
       const container = document.getElementById('accountsList');
+      if (!container) return;
       if (state.accounts.length === 0) {
         container.innerHTML = `
           <div class="text-center py-6 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
             <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Nenhum banco ou reserva cadastrada.</p>
             <div class="flex flex-wrap justify-center gap-2">
-              <button type="button" onclick="openAccountModal(null, false)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+              <button type="button" data-action="open-account" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
                 + Cadastrar primeiro banco
               </button>
               <span class="text-slate-300 dark:text-slate-700">|</span>
-              <button type="button" onclick="openAccountModal(null, true)" class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline">
+              <button type="button" data-action="open-emergency" class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline">
                 🛡️ + Reserva de Emergência
               </button>
             </div>
@@ -1096,11 +1149,11 @@
             <div class="flex items-center gap-2 shrink-0">
               <span class="font-bold text-sm ${balClass}">${formatBRL(balance)}</span>
               <div class="flex gap-1">
-                <button type="button" onclick="openTransferModal('${acc.id}')" title="Transferir desta conta"
+                <button type="button" data-action="transfer-from" data-id="${escapeHtml(acc.id)}" title="Transferir desta conta"
                   class="p-1.5 rounded-lg hover:bg-teal-100 dark:hover:bg-teal-950 text-teal-600 dark:text-teal-400 text-xs font-bold">⇄</button>
-                <button type="button" onclick="openAccountModal('${acc.id}')" title="Editar"
+                <button type="button" data-action="edit-account" data-id="${escapeHtml(acc.id)}" title="Editar"
                   class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 text-xs">✏️</button>
-                <button type="button" onclick="deleteAccount('${acc.id}')" title="Excluir"
+                <button type="button" data-action="delete-account" data-id="${escapeHtml(acc.id)}" title="Excluir"
                   class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-500 text-xs">🗑️</button>
               </div>
             </div>
@@ -1110,11 +1163,12 @@
 
     function renderCards() {
       const container = document.getElementById('cardsList');
+      if (!container) return;
       if (state.cards.length === 0) {
         container.innerHTML = `
           <div class="text-center py-6 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
             <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Nenhum cartão de crédito cadastrado.</p>
-            <button type="button" onclick="openCardModal()" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+            <button type="button" data-action="open-card" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
               + Cadastrar primeiro cartão
             </button>
           </div>`;
@@ -1143,16 +1197,16 @@
               </div>
               <div class="flex items-center gap-1">
                 ${invoicePending > 0 ? `
-                  <button type="button" onclick="openPayInvoiceModal('${card.id}', '${pk}')"
+                  <button type="button" data-action="pay-invoice" data-id="${escapeHtml(card.id)}" data-period="${pk}"
                     class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition mr-1">
                     Pagar Fatura
                   </button>` : `
                   <span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold mr-1">
                     Fatura paga
                   </span>`}
-                <button type="button" onclick="openCardModal('${card.id}')" title="Editar"
+                <button type="button" data-action="edit-card" data-id="${escapeHtml(card.id)}" title="Editar"
                   class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-xs">✏️</button>
-                <button type="button" onclick="deleteCard('${card.id}')" title="Excluir"
+                <button type="button" data-action="delete-card" data-id="${escapeHtml(card.id)}" title="Excluir"
                   class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-500 text-xs">🗑️</button>
               </div>
             </div>
@@ -1188,49 +1242,53 @@
 
     function populateFilterSelects() {
       const filterSource = document.getElementById('filterSource');
-      const prevSource = filterSource.value;
-      filterSource.innerHTML = '<option value="all">Todas as contas/cartões</option>';
-      const normalAccounts = state.accounts.filter(a => !a.isEmergencyReserve);
-      const reserveAccounts = state.accounts.filter(a => a.isEmergencyReserve);
+      if (filterSource) {
+        const prevSource = filterSource.value;
+        filterSource.innerHTML = '<option value="all">Todas as contas/cartões</option>';
+        const normalAccounts = state.accounts.filter(a => !a.isEmergencyReserve);
+        const reserveAccounts = state.accounts.filter(a => a.isEmergencyReserve);
 
-      if (normalAccounts.length) {
-        const g1 = document.createElement('optgroup');
-        g1.label = 'Contas Bancárias';
-        normalAccounts.forEach(a => g1.appendChild(new Option(`🏦 ${a.name}`, `account:${a.id}`)));
-        filterSource.appendChild(g1);
-      }
-      if (reserveAccounts.length) {
-        const gr = document.createElement('optgroup');
-        gr.label = 'Reserva de Emergência';
-        reserveAccounts.forEach(a => gr.appendChild(new Option(`🛡️ ${a.name}`, `account:${a.id}`)));
-        filterSource.appendChild(gr);
-      }
-      if (state.cards.length) {
-        const g2 = document.createElement('optgroup');
-        g2.label = 'Cartões de Crédito';
-        state.cards.forEach(c => g2.appendChild(new Option(`💳 ${c.name}`, `card:${c.id}`)));
-        filterSource.appendChild(g2);
-      }
-      if ([...filterSource.options].some(o => o.value === prevSource)) {
-        filterSource.value = prevSource;
+        if (normalAccounts.length) {
+          const g1 = document.createElement('optgroup');
+          g1.label = 'Contas Bancárias';
+          normalAccounts.forEach(a => g1.appendChild(new Option(`🏦 ${a.name}`, `account:${a.id}`)));
+          filterSource.appendChild(g1);
+        }
+        if (reserveAccounts.length) {
+          const gr = document.createElement('optgroup');
+          gr.label = 'Reserva de Emergência';
+          reserveAccounts.forEach(a => gr.appendChild(new Option(`🛡️ ${a.name}`, `account:${a.id}`)));
+          filterSource.appendChild(gr);
+        }
+        if (state.cards.length) {
+          const g2 = document.createElement('optgroup');
+          g2.label = 'Cartões de Crédito';
+          state.cards.forEach(c => g2.appendChild(new Option(`💳 ${c.name}`, `card:${c.id}`)));
+          filterSource.appendChild(g2);
+        }
+        if ([...filterSource.options].some(o => o.value === prevSource)) {
+          filterSource.value = prevSource;
+        }
       }
 
       const filterCat = document.getElementById('filterCategory');
-      const prevCat = filterCat.value;
-      filterCat.innerHTML = '<option value="all">Todas as categorias</option>' +
-        state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      if ([...filterCat.options].some(o => o.value === prevCat)) {
-        filterCat.value = prevCat;
+      if (filterCat) {
+        const prevCat = filterCat.value;
+        filterCat.innerHTML = '<option value="all">Todas as categorias</option>' +
+          state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if ([...filterCat.options].some(o => o.value === prevCat)) {
+          filterCat.value = prevCat;
+        }
       }
     }
 
     function getFilteredTransactions() {
-      const search = document.getElementById('filterSearch').value.trim().toLowerCase();
-      const source = document.getElementById('filterSource').value;
-      const type = document.getElementById('filterType').value;
-      const category = document.getElementById('filterCategory').value;
-      const status = document.getElementById('filterStatus').value;
-      const showFuture = document.getElementById('chkShowFuture').checked;
+      const search = (document.getElementById('filterSearch')?.value || '').trim().toLowerCase();
+      const source = document.getElementById('filterSource')?.value || 'all';
+      const type = document.getElementById('filterType')?.value || 'all';
+      const category = document.getElementById('filterCategory')?.value || 'all';
+      const status = document.getElementById('filterStatus')?.value || 'all';
+      const showFuture = Boolean(document.getElementById('chkShowFuture')?.checked);
       const currentPk = getPeriodKey(viewYear, viewMonth);
 
       return state.transactions
@@ -1257,6 +1315,8 @@
       const list = getFilteredTransactions();
       const tbody = document.getElementById('txTableBody');
       const empty = document.getElementById('txEmptyState');
+      if (!tbody || !empty) return;
+
       document.getElementById('txCountSubtitle').textContent =
         `${list.length} movimentaç${list.length === 1 ? 'ão encontrada' : 'ões encontradas'}`;
 
@@ -1292,8 +1352,8 @@
           ? `<span class="ml-1.5 px-1.5 py-0.5 text-[10px] rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-semibold">${tx.installmentNumber}/${tx.installmentTotal}</span>`
           : '';
         const statusBadge = tx.status === 'paid'
-          ? `<button type="button" onclick="toggleTxStatus('${tx.id}')" title="Clique para alternar" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Paga</button>`
-          : `<button type="button" onclick="toggleTxStatus('${tx.id}')" title="Clique para alternar" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">Pendente</button>`;
+          ? `<button type="button" data-action="toggle-tx" data-id="${escapeHtml(tx.id)}" title="Clique para alternar" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Paga</button>`
+          : `<button type="button" data-action="toggle-tx" data-id="${escapeHtml(tx.id)}" title="Clique para alternar" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">Pendente</button>`;
         const payTag = tx.isInvoicePayment
           ? `<span class="ml-1.5 px-1.5 py-0.5 text-[10px] rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-medium">Pgto Fatura</span>`
           : '';
@@ -1315,14 +1375,15 @@
             <td class="py-3 px-2">${statusBadge}</td>
             <td class="py-3 px-2 text-right font-bold whitespace-nowrap ${amtClass}">${amtPrefix} ${formatBRL(tx.amount)}</td>
             <td class="py-3 px-2 text-center whitespace-nowrap">
-              ${!tx.isTransfer ? `<button type="button" onclick="requestEditTx('${tx.id}')" title="Editar" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-xs">✏️</button>` : ''}
-              <button type="button" onclick="requestDeleteTx('${tx.id}')" title="Excluir" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-500 text-xs">🗑️</button>
+              ${!tx.isTransfer ? `<button type="button" data-action="edit-tx" data-id="${escapeHtml(tx.id)}" title="Editar" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-xs">✏️</button>` : ''}
+              <button type="button" data-action="delete-tx" data-id="${escapeHtml(tx.id)}" title="Excluir" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-500 text-xs">🗑️</button>
             </td>
           </tr>`;
       }).join('');
     }
 
     function renderCharts() {
+      if (typeof Chart === 'undefined') return;
       const isDark = document.documentElement.classList.contains('dark');
       const textColor = isDark ? '#cbd5e1' : '#334155';
       const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
@@ -1447,14 +1508,14 @@
 
     function renderBackupReminder() {
       const el = document.getElementById('backupReminderLabel');
+      if (!el) return;
       if (!state.lastBackupAt) {
         el.textContent = 'Último backup: nunca realizado — faça um backup em JSON';
         el.className = 'font-medium text-amber-600 dark:text-amber-400';
         return;
       }
       const last = new Date(state.lastBackupAt);
-      const diffMs = Date.now() - last.getTime();
-      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const diffDays = Math.floor((Date.now() - last.getTime()) / (1000 * 60 * 60 * 24));
       if (diffDays === 0) {
         el.textContent = 'Último backup: hoje ✓';
         el.className = 'font-medium text-emerald-600 dark:text-emerald-400';
@@ -1467,9 +1528,7 @@
       }
     }
 
-    // ---------------------------------------------------------
-    // TRANSFERÊNCIAS ENTRE CONTAS E RESERVA DE EMERGÊNCIA
-    // ---------------------------------------------------------
+    // TRANSFERÊNCIAS
     function openTransferModal(defaultFromId = null) {
       if (state.accounts.length < 2) {
         showToast('Cadastre pelo menos 2 contas (ou 1 banco + 1 reserva) para transferir.', 'warning');
@@ -1492,7 +1551,6 @@
       if (defaultFromId && state.accounts.some(a => a.id === defaultFromId)) {
         fromSel.value = defaultFromId;
       }
-      // Sugere um destino diferente da origem (prioriza reserva se saiu de banco comum)
       const fallbackTo = state.accounts.find(a => a.id !== fromSel.value && a.isEmergencyReserve)
         || state.accounts.find(a => a.id !== fromSel.value);
       if (fallbackTo) toSel.value = fallbackTo.id;
@@ -1500,83 +1558,7 @@
       openModal('modalTransfer');
     }
 
-    document.getElementById('btnSwapTransfer').addEventListener('click', () => {
-      const fromSel = document.getElementById('transferFrom');
-      const toSel = document.getElementById('transferTo');
-      const temp = fromSel.value;
-      fromSel.value = toSel.value;
-      toSel.value = temp;
-    });
-
-    document.getElementById('formTransfer').addEventListener('submit', e => {
-      e.preventDefault();
-      const fromId = document.getElementById('transferFrom').value;
-      const toId = document.getElementById('transferTo').value;
-      const amount = Number(document.getElementById('transferAmount').value) || 0;
-      const date = document.getElementById('transferDate').value;
-      const customDesc = document.getElementById('transferDesc').value.trim();
-
-      if (!fromId || !toId || fromId === toId) {
-        showToast('Escolha contas de origem e destino diferentes.', 'warning');
-        return;
-      }
-      if (amount <= 0) return;
-
-      const fromAcc = state.accounts.find(a => a.id === fromId);
-      const toAcc = state.accounts.find(a => a.id === toId);
-      if (!fromAcc || !toAcc) return;
-
-      const transferGroupId = uid('trf');
-      const descOut = customDesc || `Transferência para ${toAcc.name}`;
-      const descIn = customDesc || `Transferência de ${fromAcc.name}`;
-
-      // Lançamento de saída na conta de origem
-      state.transactions.push({
-        id: uid('tx'),
-        type: 'expense',
-        description: descOut,
-        amount,
-        date,
-        category: 'Transferência',
-        sourceType: 'account',
-        sourceId: fromId,
-        status: 'paid',
-        installmentGroupId: null,
-        installmentNumber: 1,
-        installmentTotal: 1,
-        invoicePeriod: null,
-        isInvoicePayment: false,
-        isTransfer: true,
-        transferGroupId
-      });
-
-      // Lançamento de entrada na conta de destino
-      state.transactions.push({
-        id: uid('tx'),
-        type: 'income',
-        description: descIn,
-        amount,
-        date,
-        category: 'Transferência',
-        sourceType: 'account',
-        sourceId: toId,
-        status: 'paid',
-        installmentGroupId: null,
-        installmentNumber: 1,
-        installmentTotal: 1,
-        invoicePeriod: null,
-        isInvoicePayment: false,
-        isTransfer: true,
-        transferGroupId
-      });
-
-      saveState();
-      closeModal('modalTransfer');
-      renderAll();
-      showToast(`Transferência de ${formatBRL(amount)} concluída!`, 'success');
-    });
-
-    // CRUD DE CONTAS BANCÁRIAS E RESERVA DE EMERGÊNCIA
+    // CONTAS E RESERVAS
     function openAccountModal(id = null, defaultEmergency = false) {
       const form = document.getElementById('formAccount');
       form.reset();
@@ -1598,42 +1580,18 @@
       openModal('modalAccount');
     }
 
-    document.getElementById('formAccount').addEventListener('submit', e => {
-      e.preventDefault();
-      const id = document.getElementById('accountId').value;
-      const name = document.getElementById('accountName').value.trim();
-      const initialBalance = Number(document.getElementById('accountInitialBalance').value) || 0;
-      const isEmergencyReserve = document.getElementById('accountIsEmergency').checked;
-      if (!name) return;
-
-      if (id) {
-        const acc = state.accounts.find(a => a.id === id);
-        if (acc) {
-          acc.name = name;
-          acc.initialBalance = initialBalance;
-          acc.isEmergencyReserve = isEmergencyReserve;
-        }
-        showToast(isEmergencyReserve ? 'Reserva atualizada!' : 'Banco atualizado!', 'success');
-      } else {
-        state.accounts.push({ id: uid('acc'), name, initialBalance, isEmergencyReserve });
-        showToast(isEmergencyReserve ? 'Reserva de Emergência criada!' : 'Novo banco cadastrado!', 'success');
-      }
-      saveState();
-      closeModal('modalAccount');
-      renderAll();
-    });
-
     function deleteAccount(id) {
       const acc = state.accounts.find(a => a.id === id);
       if (!acc) return;
+      recordUndo(`Excluir conta "${acc.name}"`);
       state.accounts = state.accounts.filter(a => a.id !== id);
       state.transactions = state.transactions.filter(t => !(t.sourceType === 'account' && t.sourceId === id));
       saveState();
       renderAll();
-      showToast(`"${acc.name}" excluída.`, 'info');
+      showToast(`"${acc.name}" excluída.`, 'info', undoLastAction);
     }
 
-    // CRUD DE CARTÕES DE CRÉDITO
+    // CARTÕES
     function openCardModal(id = null) {
       document.getElementById('formCard').reset();
       if (id) {
@@ -1652,36 +1610,15 @@
       openModal('modalCard');
     }
 
-    document.getElementById('formCard').addEventListener('submit', e => {
-      e.preventDefault();
-      const id = document.getElementById('cardId').value;
-      const name = document.getElementById('cardName').value.trim();
-      const limit = Number(document.getElementById('cardLimit').value) || 0;
-      const closingDay = Math.min(31, Math.max(1, Number(document.getElementById('cardClosingDay').value) || 20));
-      const dueDay = Math.min(31, Math.max(1, Number(document.getElementById('cardDueDay').value) || 27));
-      if (!name) return;
-
-      if (id) {
-        const c = state.cards.find(x => x.id === id);
-        if (c) Object.assign(c, { name, limit, closingDay, dueDay });
-        showToast('Cartão atualizado!', 'success');
-      } else {
-        state.cards.push({ id: uid('card'), name, limit, closingDay, dueDay });
-        showToast('Cartão cadastrado!', 'success');
-      }
-      saveState();
-      closeModal('modalCard');
-      renderAll();
-    });
-
     function deleteCard(id) {
       const c = state.cards.find(x => x.id === id);
       if (!c) return;
+      recordUndo(`Excluir cartão "${c.name}"`);
       state.cards = state.cards.filter(x => x.id !== id);
       state.transactions = state.transactions.filter(t => !(t.sourceType === 'card' && t.sourceId === id));
       saveState();
       renderAll();
-      showToast(`Cartão "${c.name}" excluído.`, 'info');
+      showToast(`Cartão "${c.name}" excluído.`, 'info', undoLastAction);
     }
 
     // PAGAMENTO DE FATURA
@@ -1709,48 +1646,7 @@
       openModal('modalPayInvoice');
     }
 
-    document.getElementById('formPayInvoice').addEventListener('submit', e => {
-      e.preventDefault();
-      const cardId = document.getElementById('payCardId').value;
-      const periodKey = document.getElementById('payPeriodKey').value;
-      const accountId = document.getElementById('payFromAccount').value;
-      const amount = Number(document.getElementById('payAmount').value) || 0;
-      const date = document.getElementById('payDate').value;
-      const card = state.cards.find(c => c.id === cardId);
-      if (!card || !accountId || amount <= 0) return;
-
-      for (const tx of state.transactions) {
-        if (tx.sourceType === 'card' && tx.sourceId === cardId && !tx.isInvoicePayment) {
-          if (tx.type === 'expense' && getTxEffectivePeriod(tx) === periodKey && tx.status === 'pending') {
-            tx.status = 'paid';
-          }
-        }
-      }
-
-      state.transactions.push({
-        id: uid('tx'),
-        type: 'expense',
-        description: `Pagamento Fatura ${card.name} (${formatPeriodLabel(periodKey)})`,
-        amount,
-        date,
-        category: 'Outros',
-        sourceType: 'account',
-        sourceId: accountId,
-        status: 'paid',
-        installmentGroupId: null,
-        installmentNumber: 1,
-        installmentTotal: 1,
-        invoicePeriod: null,
-        isInvoicePayment: true
-      });
-
-      saveState();
-      closeModal('modalPayInvoice');
-      renderAll();
-      showToast('Fatura paga com sucesso!', 'success');
-    });
-
-    // CRUD DE MOVIMENTAÇÕES
+    // MOVIMENTAÇÕES
     function setTxTypeUI(type) {
       document.getElementById('txType').value = type;
       const btnExp = document.getElementById('btnTypeExpense');
@@ -1796,9 +1692,9 @@
 
     function updateCardInvoiceHint() {
       const hint = document.getElementById('cardInvoiceHint');
-      const srcVal = document.getElementById('txSource').value;
-      const dateVal = document.getElementById('txDate').value;
-      if (srcVal && srcVal.startsWith('card:') && dateVal) {
+      const srcVal = document.getElementById('txSource')?.value || '';
+      const dateVal = document.getElementById('txDate')?.value || '';
+      if (srcVal.startsWith('card:') && dateVal) {
         const cardId = srcVal.split(':')[1];
         const card = state.cards.find(c => c.id === cardId);
         if (card) {
@@ -1847,98 +1743,14 @@
       openModal('modalTx');
     }
 
-    document.getElementById('btnTypeExpense').addEventListener('click', () => setTxTypeUI('expense'));
-    document.getElementById('btnTypeIncome').addEventListener('click', () => setTxTypeUI('income'));
-    document.getElementById('txSource').addEventListener('change', () => {
-      const val = document.getElementById('txSource').value;
-      if (val.startsWith('card:') && !document.getElementById('txId').value) {
-        document.getElementById('txStatus').value = 'pending';
-      }
-      updateCardInvoiceHint();
-    });
-    document.getElementById('txDate').addEventListener('change', updateCardInvoiceHint);
-
-    document.getElementById('formTx').addEventListener('submit', e => {
-      e.preventDefault();
-      const id = document.getElementById('txId').value;
-      const editScope = document.getElementById('txEditScope').value;
-      const type = document.getElementById('txType').value;
-      const description = document.getElementById('txDesc').value.trim();
-      const amount = Number(document.getElementById('txAmount').value) || 0;
-      const date = document.getElementById('txDate').value;
-      const category = document.getElementById('txCategory').value;
-      const [sourceType, sourceId] = document.getElementById('txSource').value.split(':');
-      const status = document.getElementById('txStatus').value;
-      const installments = Math.max(1, Math.min(60, Number(document.getElementById('txInstallments').value) || 1));
-
-      if (!description || amount <= 0 || !sourceId) return;
-      const card = sourceType === 'card' ? state.cards.find(c => c.id === sourceId) : null;
-
-      if (id) {
-        const target = state.transactions.find(t => t.id === id);
-        if (!target) return;
-
-        if (editScope === 'future' && target.installmentGroupId) {
-          const groupTxs = state.transactions.filter(
-            t => t.installmentGroupId === target.installmentGroupId && t.installmentNumber >= target.installmentNumber
-          );
-          for (const gtx of groupTxs) {
-            gtx.type = type;
-            gtx.description = description;
-            gtx.amount = amount;
-            gtx.category = category;
-            gtx.sourceType = sourceType;
-            gtx.sourceId = sourceId;
-            gtx.status = status;
-            if (sourceType === 'card') {
-              gtx.invoicePeriod = computeInvoicePeriod(gtx.date, card);
-            } else {
-              gtx.invoicePeriod = null;
-            }
-          }
-          showToast(`${groupTxs.length} parcelas atualizadas!`, 'success');
-        } else {
-          Object.assign(target, {
-            type, description, amount, date, category, sourceType, sourceId, status,
-            invoicePeriod: sourceType === 'card' ? computeInvoicePeriod(date, card) : null
-          });
-          showToast('Movimentação atualizada!', 'success');
-        }
-      } else {
-        const groupId = installments > 1 ? uid('grp') : null;
-        for (let i = 0; i < installments; i++) {
-          const instDate = addMonthsISO(date, i);
-          state.transactions.push({
-            id: uid('tx'),
-            type,
-            description,
-            amount,
-            date: instDate,
-            category,
-            sourceType,
-            sourceId,
-            status: i === 0 ? status : 'pending',
-            installmentGroupId: groupId,
-            installmentNumber: i + 1,
-            installmentTotal: installments,
-            invoicePeriod: sourceType === 'card' ? computeInvoicePeriod(instDate, card) : null,
-            isInvoicePayment: false
-          });
-        }
-        showToast(installments > 1 ? `${installments} parcelas registradas!` : 'Movimentação registrada!', 'success');
-      }
-
-      saveState();
-      closeModal('modalTx');
-      renderAll();
-    });
-
     function toggleTxStatus(id) {
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
+      recordUndo(`Alterar status de "${tx.description}"`);
       tx.status = tx.status === 'paid' ? 'pending' : 'paid';
       saveState();
       renderAll();
+      showToast(`Status alterado para ${tx.status === 'paid' ? 'Paga' : 'Pendente'}.`, 'info', undoLastAction);
     }
 
     function openScopeModal(title, desc, onSingle, onFuture) {
@@ -1965,10 +1777,29 @@
     }
 
     function executeDeleteTx(tx, scope) {
-      undoSnapshot = JSON.stringify(state.transactions);
+      recordUndo(tx.isInvoicePayment ? 'Cancelar pagamento de fatura' : `Excluir "${tx.description}"`);
+
       if (tx.isTransfer && tx.transferGroupId) {
-        // Exclui as duas pontas da transferência juntas para manter os saldos consistentes
         state.transactions = state.transactions.filter(t => t.transferGroupId !== tx.transferGroupId);
+      } else if (tx.isInvoicePayment) {
+        for (const item of state.transactions) {
+          if (item.paidByInvoiceId === tx.id) {
+            item.status = 'pending';
+            delete item.paidByInvoiceId;
+          } else if (
+            tx.invoiceCardId &&
+            tx.invoicePeriod &&
+            item.sourceType === 'card' &&
+            item.sourceId === tx.invoiceCardId &&
+            !item.isInvoicePayment &&
+            item.type === 'expense' &&
+            getTxEffectivePeriod(item) === tx.invoicePeriod &&
+            item.status === 'paid'
+          ) {
+            item.status = 'pending';
+          }
+        }
+        state.transactions = state.transactions.filter(t => t.id !== tx.id);
       } else if (scope === 'future' && tx.installmentGroupId) {
         state.transactions = state.transactions.filter(
           t => !(t.installmentGroupId === tx.installmentGroupId && t.installmentNumber >= tx.installmentNumber)
@@ -1976,24 +1807,16 @@
       } else {
         state.transactions = state.transactions.filter(t => t.id !== tx.id);
       }
+
       saveState();
       renderAll();
 
-      if (undoTimer) clearTimeout(undoTimer);
-      undoTimer = setTimeout(() => { undoSnapshot = null; }, 6500);
-
       showToast(
-        tx.isTransfer ? 'Transferência removida.' : (scope === 'future' ? 'Parcelas excluídas.' : 'Lançamento excluído.'),
+        tx.isInvoicePayment
+          ? 'Pagamento cancelado e parcelas reabertas.'
+          : (tx.isTransfer ? 'Transferência removida.' : (scope === 'future' ? 'Parcelas excluídas.' : 'Lançamento excluído.')),
         'info',
-        () => {
-          if (undoSnapshot) {
-            state.transactions = JSON.parse(undoSnapshot);
-            undoSnapshot = null;
-            saveState();
-            renderAll();
-            showToast('Exclusão desfeita!', 'success');
-          }
-        }
+        undoLastAction
       );
     }
 
@@ -2012,7 +1835,7 @@
       }
     }
 
-    // CATEGORIAS PERSONALIZADAS
+    // CATEGORIAS
     function openCategoriesModal() {
       renderCategoriesList();
       openModal('modalCategories');
@@ -2020,40 +1843,13 @@
 
     function renderCategoriesList() {
       const container = document.getElementById('categoriesList');
-      container.innerHTML = state.categories.map(cat => `
+      container.innerHTML = state.categories.map((cat, idx) => `
         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
           ${escapeHtml(cat)}
-          ${state.categories.length > 1 ? `<button type="button" onclick="removeCategory('${escapeHtml(cat)}')" class="text-slate-400 hover:text-rose-500 font-bold">&times;</button>` : ''}
+          ${state.categories.length > 1
+            ? `<button type="button" data-cat-index="${idx}" class="btn-remove-cat text-slate-400 hover:text-rose-500 font-bold" title="Remover categoria">&times;</button>`
+            : ''}
         </span>`).join('');
-    }
-
-    document.getElementById('formAddCategory').addEventListener('submit', e => {
-      e.preventDefault();
-      const input = document.getElementById('newCategoryName');
-      const name = input.value.trim();
-      if (!name) return;
-      if (state.categories.some(c => c.toLowerCase() === name.toLowerCase())) {
-        showToast('Essa categoria já existe.', 'warning');
-        return;
-      }
-      state.categories.push(name);
-      input.value = '';
-      saveState();
-      renderCategoriesList();
-      populateFilterSelects();
-      if (!document.getElementById('modalTx').classList.contains('hidden')) {
-        const cur = document.getElementById('txCategory').value;
-        populateTxModalSelects();
-        document.getElementById('txCategory').value = name || cur;
-      }
-      showToast(`Categoria "${name}" adicionada!`, 'success');
-    });
-
-    function removeCategory(name) {
-      state.categories = state.categories.filter(c => c !== name);
-      saveState();
-      renderCategoriesList();
-      populateFilterSelects();
     }
 
     // BACKUP JSON & CSV
@@ -2069,48 +1865,6 @@
       URL.revokeObjectURL(url);
     }
 
-    document.getElementById('btnExportJson').addEventListener('click', () => {
-      state.lastBackupAt = new Date().toISOString();
-      saveState();
-      const payload = JSON.stringify(state, null, 2);
-      downloadFile(payload, `financapro-backup-${todayISO()}.json`, 'application/json');
-      renderBackupReminder();
-      showToast('Backup JSON exportado!', 'success');
-    });
-
-    document.getElementById('btnImportJsonTrigger').addEventListener('click', () => {
-      document.getElementById('inputImportJson').click();
-    });
-
-    document.getElementById('inputImportJson').addEventListener('change', e => {
-      const file = e.target.files[0];
-      e.target.value = '';
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const data = JSON.parse(ev.target.result);
-          if (!data || !Array.isArray(data.accounts) || !Array.isArray(data.transactions)) {
-            throw new Error('Formato inválido');
-          }
-          pendingImportData = data;
-          const stats = document.getElementById('importPreviewStats');
-          stats.innerHTML = `
-            <div class="flex justify-between"><span>Versão do esquema:</span><strong>v${data.schemaVersion || 1}</strong></div>
-            <div class="flex justify-between"><span>Contas bancárias / reservas:</span><strong>${data.accounts.length}</strong></div>
-            <div class="flex justify-between"><span>Cartões de crédito:</span><strong>${(data.cards || []).length}</strong></div>
-            <div class="flex justify-between"><span>Movimentações:</span><strong>${data.transactions.length}</strong></div>
-            <div class="flex justify-between"><span>Categorias:</span><strong>${(data.categories || []).length}</strong></div>
-          `;
-          openModal('modalImportPreview');
-        } catch (err) {
-          console.error(err);
-          showToast('Arquivo JSON inválido ou corrompido.', 'error');
-        }
-      };
-      reader.readAsText(file);
-    });
-
     function mergeById(existingArr, incomingArr) {
       const map = new Map(existingArr.map(item => [item.id, item]));
       for (const item of incomingArr) {
@@ -2121,119 +1875,32 @@
       return Array.from(map.values());
     }
 
-    document.getElementById('btnConfirmImportMerge').addEventListener('click', () => {
-      if (!pendingImportData) return;
-      state.accounts = mergeById(state.accounts, pendingImportData.accounts || []);
-      state.cards = mergeById(state.cards, pendingImportData.cards || []);
-      state.transactions = mergeById(state.transactions, pendingImportData.transactions || []);
-      const cats = new Set([...state.categories, ...(pendingImportData.categories || [])]);
-      state.categories = Array.from(cats);
-      pendingImportData = null;
-      saveState();
-      closeModal('modalImportPreview');
-      renderAll();
-      showToast('Backup mesclado com sucesso!', 'success');
-    });
-
-    document.getElementById('btnConfirmImportReplace').addEventListener('click', () => {
-      if (!pendingImportData) return;
-      state = {
-        schemaVersion: 2,
-        lastBackupAt: pendingImportData.lastBackupAt || new Date().toISOString(),
-        accounts: pendingImportData.accounts || [],
-        cards: pendingImportData.cards || [],
-        categories: Array.isArray(pendingImportData.categories) && pendingImportData.categories.length
-          ? pendingImportData.categories
-          : [...DEFAULT_CATEGORIES],
-        transactions: pendingImportData.transactions || []
-      };
-      pendingImportData = null;
-      saveState();
-      closeModal('modalImportPreview');
-      renderAll();
-      showToast('Dados substituídos pelo backup!', 'success');
-    });
-
-    document.getElementById('btnExportCsv').addEventListener('click', () => {
-      const headers = ['id', 'data', 'tipo', 'descricao', 'categoria', 'valor', 'status', 'origemTipo', 'origemNome', 'fatura', 'parcela', 'totalParcelas'];
-      const rows = state.transactions.map(tx => {
-        const srcName = tx.sourceType === 'card'
-          ? (state.cards.find(c => c.id === tx.sourceId)?.name || '')
-          : (state.accounts.find(a => a.id === tx.sourceId)?.name || '');
-        return [
-          tx.id,
-          tx.date,
-          tx.type,
-          `"${String(tx.description).replace(/"/g, '""')}"`,
-          `"${String(tx.category).replace(/"/g, '""')}"`,
-          Number(tx.amount).toFixed(2),
-          tx.status,
-          tx.sourceType,
-          `"${srcName.replace(/"/g, '""')}"`,
-          getTxEffectivePeriod(tx),
-          tx.installmentNumber || 1,
-          tx.installmentTotal || 1
-        ].join(',');
-      });
-      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-      downloadFile(csv, `financapro-movimentacoes-${todayISO()}.csv`, 'text/csv;charset=utf-8;');
-      showToast('CSV exportado!', 'success');
-    });
-
-    document.getElementById('btnImportCsvTrigger').addEventListener('click', () => {
-      document.getElementById('inputImportCsv').click();
-    });
-
-    document.getElementById('inputImportCsv').addEventListener('change', e => {
-      const file = e.target.files[0];
-      e.target.value = '';
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const text = ev.target.result.replace(/^\uFEFF/, '');
-          const lines = text.split(/\r?\n/).filter(l => l.trim());
-          if (lines.length < 2) throw new Error('CSV vazio');
-          let imported = 0;
-          const fallbackAcc = state.accounts[0]?.id || null;
-          for (let i = 1; i < lines.length; i++) {
-            const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || lines[i].split(',');
-            const clean = c => String(c ?? '').replace(/^"|"$/g, '').replace(/""/g, '"').trim();
-            const date = clean(cols[1]) || todayISO();
-            const type = clean(cols[2]) === 'income' ? 'income' : 'expense';
-            const desc = clean(cols[3]) || 'Importado CSV';
-            const cat = clean(cols[4]) || 'Outros';
-            const amount = parseFloat(clean(cols[5]).replace(',', '.')) || 0;
-            const status = clean(cols[6]) === 'paid' ? 'paid' : 'pending';
-            if (amount <= 0) continue;
-
-            if (!state.categories.includes(cat)) state.categories.push(cat);
-            state.transactions.push({
-              id: uid('tx'),
-              date, type, description: desc, category: cat, amount, status,
-              sourceType: fallbackAcc ? 'account' : (state.cards[0] ? 'card' : 'account'),
-              sourceId: fallbackAcc || state.cards[0]?.id || '',
-              installmentGroupId: null,
-              installmentNumber: 1,
-              installmentTotal: 1,
-              invoicePeriod: null,
-              isInvoicePayment: false
-            });
-            imported++;
+    function parseCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
           }
-          saveState();
-          renderAll();
-          showToast(`${imported} movimentações importadas do CSV!`, 'success');
-        } catch (err) {
-          console.error(err);
-          showToast('Erro ao importar CSV.', 'error');
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current);
+          current = '';
+        } else {
+          current += ch;
         }
-      };
-      reader.readAsText(file);
-    });
+      }
+      result.push(current);
+      return result;
+    }
 
-    // DADOS DE EXEMPLO (incluindo Reserva de Emergência)
     function loadSampleData() {
+      recordUndo('Carregar dados de exemplo');
       const acc1 = { id: 'acc_demo_1', name: 'Nubank Conta', initialBalance: 4200, isEmergencyReserve: false };
       const acc2 = { id: 'acc_demo_2', name: 'Itaú', initialBalance: 1850, isEmergencyReserve: false };
       const res1 = { id: 'acc_demo_res', name: 'Reserva de Emergência', initialBalance: 10000, isEmergencyReserve: true };
@@ -2243,7 +1910,7 @@
       const grp = 'grp_demo_nb';
 
       state = {
-        schemaVersion: 2,
+        schemaVersion: 2.3,
         lastBackupAt: state.lastBackupAt,
         accounts: [acc1, acc2, res1],
         cards: [card1],
@@ -2295,74 +1962,541 @@
       };
       saveState();
       renderAll();
-      showToast('Dados de exemplo carregados!', 'success');
+      showToast('Dados de exemplo carregados!', 'success', undoLastAction);
     }
 
-    document.getElementById('btnClearAllTrigger').addEventListener('click', () => {
-      document.getElementById('inputConfirmClear').value = '';
-      const btn = document.getElementById('btnConfirmClearAll');
-      btn.disabled = true;
-      btn.classList.add('opacity-50', 'cursor-not-allowed');
-      openModal('modalClearAll');
-    });
-
-    document.getElementById('inputConfirmClear').addEventListener('input', e => {
-      const btn = document.getElementById('btnConfirmClearAll');
-      const ok = e.target.value.trim().toUpperCase() === 'LIMPAR';
-      btn.disabled = !ok;
-      btn.classList.toggle('opacity-50', !ok);
-      btn.classList.toggle('cursor-not-allowed', !ok);
-    });
-
-    document.getElementById('btnConfirmClearAll').addEventListener('click', () => {
-      state = createEmptyState();
-      saveState();
-      closeModal('modalClearAll');
-      renderAll();
-      showToast('Todos os dados foram apagados.', 'info');
-    });
-
-    // EVENTOS DE NAVEGAÇÃO E FILTROS
-    document.getElementById('btnPrevMonth').addEventListener('click', () => {
-      showAllPeriods = false;
-      viewMonth--;
-      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
-      renderAll();
-    });
-
-    document.getElementById('btnNextMonth').addEventListener('click', () => {
-      showAllPeriods = false;
-      viewMonth++;
-      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
-      renderAll();
-    });
-
-    document.getElementById('btnToggleAllPeriods').addEventListener('click', () => {
-      showAllPeriods = !showAllPeriods;
-      renderAll();
-    });
-
-    document.getElementById('btnThemeToggle').addEventListener('click', () => {
-      const isDark = document.documentElement.classList.contains('dark');
-      applyTheme(isDark ? 'light' : 'dark');
-    });
-
-    document.getElementById('btnNewTx').addEventListener('click', () => openTxModal());
-    document.getElementById('btnHeaderTransfer').addEventListener('click', () => openTransferModal());
-    document.getElementById('btnTransferSection').addEventListener('click', () => openTransferModal());
-    document.getElementById('btnHeaderNewBank').addEventListener('click', () => openAccountModal(null, false));
-    document.getElementById('btnAddAccount').addEventListener('click', () => openAccountModal(null, false));
-    document.getElementById('btnAddEmergency').addEventListener('click', () => openAccountModal(null, true));
-    document.getElementById('btnAddCard').addEventListener('click', () => openCardModal());
-    document.getElementById('btnManageCategories').addEventListener('click', () => openCategoriesModal());
-
-    ['filterSearch', 'filterSource', 'filterType', 'filterCategory', 'filterStatus', 'chkShowFuture'].forEach(id => {
+    // BINDING SEGURO DE EVENTOS
+    function safeOn(id, eventName, handler) {
       const el = document.getElementById(id);
-      el.addEventListener(id === 'filterSearch' ? 'input' : 'change', renderTransactionsTable);
-    });
+      if (el) el.addEventListener(eventName, handler);
+    }
 
-    initTheme();
-    renderAll();
+    function bindEvents() {
+      document.addEventListener('click', e => {
+        const closeBtn = e.target.closest('[data-close]');
+        if (closeBtn) {
+          closeModal(closeBtn.dataset.close);
+          return;
+        }
+
+        const actionBtn = e.target.closest('[data-action]');
+        if (!actionBtn) return;
+        const action = actionBtn.dataset.action;
+        const id = actionBtn.dataset.id || null;
+
+        if (action === 'load-sample') loadSampleData();
+        else if (action === 'open-account') openAccountModal(null, false);
+        else if (action === 'open-emergency') openAccountModal(null, true);
+        else if (action === 'open-card') openCardModal();
+        else if (action === 'open-tx') openTxModal();
+        else if (action === 'open-categories') openCategoriesModal();
+        else if (action === 'transfer-from') openTransferModal(id);
+        else if (action === 'edit-account') openAccountModal(id);
+        else if (action === 'delete-account') deleteAccount(id);
+        else if (action === 'edit-card') openCardModal(id);
+        else if (action === 'delete-card') deleteCard(id);
+        else if (action === 'pay-invoice') openPayInvoiceModal(id, actionBtn.dataset.period);
+        else if (action === 'toggle-tx') toggleTxStatus(id);
+        else if (action === 'edit-tx') requestEditTx(id);
+        else if (action === 'delete-tx') requestDeleteTx(id);
+      });
+
+      const catList = document.getElementById('categoriesList');
+      if (catList) {
+        catList.addEventListener('click', e => {
+          const btn = e.target.closest('.btn-remove-cat');
+          if (!btn) return;
+          const idx = Number(btn.dataset.catIndex);
+          const name = state.categories[idx];
+          if (!name || state.categories.length <= 1) return;
+          recordUndo(`Remover categoria "${name}"`);
+          state.categories.splice(idx, 1);
+          saveState();
+          renderCategoriesList();
+          populateFilterSelects();
+          populateTxModalSelects();
+          showToast(`Categoria "${name}" removida.`, 'info', undoLastAction);
+        });
+      }
+
+      safeOn('formTransfer', 'submit', e => {
+        e.preventDefault();
+        const fromId = document.getElementById('transferFrom').value;
+        const toId = document.getElementById('transferTo').value;
+        const amount = Number(document.getElementById('transferAmount').value) || 0;
+        const date = document.getElementById('transferDate').value;
+        const customDesc = document.getElementById('transferDesc').value.trim();
+
+        if (!fromId || !toId || fromId === toId) {
+          showToast('Escolha contas de origem e destino diferentes.', 'warning');
+          return;
+        }
+        if (amount <= 0) return;
+
+        const fromAcc = state.accounts.find(a => a.id === fromId);
+        const toAcc = state.accounts.find(a => a.id === toId);
+        if (!fromAcc || !toAcc) return;
+
+        recordUndo(`Transferência de ${formatBRL(amount)}`);
+        const transferGroupId = uid('trf');
+
+        state.transactions.push(
+          {
+            id: uid('tx'), type: 'expense',
+            description: customDesc || `Transferência para ${toAcc.name}`,
+            amount, date, category: 'Transferência',
+            sourceType: 'account', sourceId: fromId, status: 'paid',
+            installmentGroupId: null, installmentNumber: 1, installmentTotal: 1,
+            invoicePeriod: null, isInvoicePayment: false, isTransfer: true, transferGroupId
+          },
+          {
+            id: uid('tx'), type: 'income',
+            description: customDesc || `Transferência de ${fromAcc.name}`,
+            amount, date, category: 'Transferência',
+            sourceType: 'account', sourceId: toId, status: 'paid',
+            installmentGroupId: null, installmentNumber: 1, installmentTotal: 1,
+            invoicePeriod: null, isInvoicePayment: false, isTransfer: true, transferGroupId
+          }
+        );
+
+        saveState();
+        closeModal('modalTransfer');
+        renderAll();
+        showToast(`Transferência de ${formatBRL(amount)} concluída!`, 'success', undoLastAction);
+      });
+
+      safeOn('btnSwapTransfer', 'click', () => {
+        const fromSel = document.getElementById('transferFrom');
+        const toSel = document.getElementById('transferTo');
+        const temp = fromSel.value;
+        fromSel.value = toSel.value;
+        toSel.value = temp;
+      });
+
+      safeOn('formAccount', 'submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('accountId').value;
+        const name = document.getElementById('accountName').value.trim();
+        const initialBalance = Number(document.getElementById('accountInitialBalance').value) || 0;
+        const isEmergencyReserve = document.getElementById('accountIsEmergency').checked;
+        if (!name) return;
+
+        if (id) {
+          const acc = state.accounts.find(a => a.id === id);
+          if (acc) {
+            recordUndo(`Editar conta "${acc.name}"`);
+            acc.name = name;
+            acc.initialBalance = initialBalance;
+            acc.isEmergencyReserve = isEmergencyReserve;
+          }
+          showToast(isEmergencyReserve ? 'Reserva atualizada!' : 'Banco atualizado!', 'success', undoLastAction);
+        } else {
+          recordUndo(`Criar conta "${name}"`);
+          state.accounts.push({ id: uid('acc'), name, initialBalance, isEmergencyReserve });
+          showToast(isEmergencyReserve ? 'Reserva de Emergência criada!' : 'Novo banco cadastrado!', 'success', undoLastAction);
+        }
+        saveState();
+        closeModal('modalAccount');
+        renderAll();
+      });
+
+      safeOn('formCard', 'submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('cardId').value;
+        const name = document.getElementById('cardName').value.trim();
+        const limit = Number(document.getElementById('cardLimit').value) || 0;
+        const closingDay = Math.min(31, Math.max(1, Number(document.getElementById('cardClosingDay').value) || 20));
+        const dueDay = Math.min(31, Math.max(1, Number(document.getElementById('cardDueDay').value) || 27));
+        if (!name) return;
+
+        if (id) {
+          const c = state.cards.find(x => x.id === id);
+          if (c) {
+            recordUndo(`Editar cartão "${c.name}"`);
+            Object.assign(c, { name, limit, closingDay, dueDay });
+          }
+          showToast('Cartão atualizado!', 'success', undoLastAction);
+        } else {
+          recordUndo(`Criar cartão "${name}"`);
+          state.cards.push({ id: uid('card'), name, limit, closingDay, dueDay });
+          showToast('Cartão cadastrado!', 'success', undoLastAction);
+        }
+        saveState();
+        closeModal('modalCard');
+        renderAll();
+      });
+
+      safeOn('formPayInvoice', 'submit', e => {
+        e.preventDefault();
+        const cardId = document.getElementById('payCardId').value;
+        const periodKey = document.getElementById('payPeriodKey').value;
+        const accountId = document.getElementById('payFromAccount').value;
+        const amount = Number(document.getElementById('payAmount').value) || 0;
+        const date = document.getElementById('payDate').value;
+        const card = state.cards.find(c => c.id === cardId);
+        if (!card || !accountId || amount <= 0) return;
+
+        recordUndo(`Pagar fatura ${card.name}`);
+        const paymentId = uid('pay');
+
+        for (const tx of state.transactions) {
+          if (tx.sourceType === 'card' && tx.sourceId === cardId && !tx.isInvoicePayment) {
+            if (tx.type === 'expense' && getTxEffectivePeriod(tx) === periodKey && tx.status === 'pending') {
+              tx.status = 'paid';
+              tx.paidByInvoiceId = paymentId;
+            }
+          }
+        }
+
+        state.transactions.push({
+          id: paymentId, type: 'expense',
+          description: `Pagamento Fatura ${card.name} (${formatPeriodLabel(periodKey)})`,
+          amount, date, category: 'Outros',
+          sourceType: 'account', sourceId: accountId, status: 'paid',
+          installmentGroupId: null, installmentNumber: 1, installmentTotal: 1,
+          invoicePeriod: periodKey, invoiceCardId: cardId, isInvoicePayment: true
+        });
+
+        saveState();
+        closeModal('modalPayInvoice');
+        renderAll();
+        showToast('Fatura paga com sucesso!', 'success', undoLastAction);
+      });
+
+      safeOn('btnTypeExpense', 'click', () => setTxTypeUI('expense'));
+      safeOn('btnTypeIncome', 'click', () => setTxTypeUI('income'));
+      safeOn('txSource', 'change', () => {
+        const val = document.getElementById('txSource').value;
+        if (val.startsWith('card:') && !document.getElementById('txId').value) {
+          document.getElementById('txStatus').value = 'pending';
+        }
+        updateCardInvoiceHint();
+      });
+      safeOn('txDate', 'change', updateCardInvoiceHint);
+
+      safeOn('formTx', 'submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('txId').value;
+        const editScope = document.getElementById('txEditScope').value;
+        const type = document.getElementById('txType').value;
+        const description = document.getElementById('txDesc').value.trim();
+        const amount = Number(document.getElementById('txAmount').value) || 0;
+        const date = document.getElementById('txDate').value;
+        const category = document.getElementById('txCategory').value;
+        const [sourceType, sourceId] = document.getElementById('txSource').value.split(':');
+        const status = document.getElementById('txStatus').value;
+        const installments = Math.max(1, Math.min(60, Number(document.getElementById('txInstallments').value) || 1));
+
+        if (!description || amount <= 0 || !sourceId) return;
+        const card = sourceType === 'card' ? state.cards.find(c => c.id === sourceId) : null;
+
+        if (id) {
+          const target = state.transactions.find(t => t.id === id);
+          if (!target) return;
+          recordUndo(`Editar "${target.description}"`);
+
+          if (editScope === 'future' && target.installmentGroupId) {
+            const groupTxs = state.transactions.filter(
+              t => t.installmentGroupId === target.installmentGroupId && t.installmentNumber >= target.installmentNumber
+            );
+            for (const gtx of groupTxs) {
+              gtx.type = type;
+              gtx.description = description;
+              gtx.amount = amount;
+              gtx.category = category;
+              gtx.sourceType = sourceType;
+              gtx.sourceId = sourceId;
+              gtx.status = status;
+              gtx.invoicePeriod = sourceType === 'card' ? computeInvoicePeriod(gtx.date, card) : null;
+            }
+            showToast(`${groupTxs.length} parcelas atualizadas!`, 'success', undoLastAction);
+          } else {
+            Object.assign(target, {
+              type, description, amount, date, category, sourceType, sourceId, status,
+              invoicePeriod: sourceType === 'card' ? computeInvoicePeriod(date, card) : null
+            });
+            showToast('Movimentação atualizada!', 'success', undoLastAction);
+          }
+        } else {
+          recordUndo(installments > 1 ? `Criar ${installments} parcelas` : `Criar "${description}"`);
+          const groupId = installments > 1 ? uid('grp') : null;
+          for (let i = 0; i < installments; i++) {
+            const instDate = addMonthsISO(date, i);
+            state.transactions.push({
+              id: uid('tx'), type, description, amount, date: instDate, category,
+              sourceType, sourceId, status: i === 0 ? status : 'pending',
+              installmentGroupId: groupId, installmentNumber: i + 1, installmentTotal: installments,
+              invoicePeriod: sourceType === 'card' ? computeInvoicePeriod(instDate, card) : null,
+              isInvoicePayment: false
+            });
+          }
+          showToast(installments > 1 ? `${installments} parcelas registradas!` : 'Movimentação registrada!', 'success', undoLastAction);
+        }
+
+        saveState();
+        closeModal('modalTx');
+        renderAll();
+      });
+
+      safeOn('formAddCategory', 'submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('newCategoryName');
+        const name = input.value.trim();
+        if (!name) return;
+        if (state.categories.some(c => c.toLowerCase() === name.toLowerCase())) {
+          showToast('Essa categoria já existe.', 'warning');
+          return;
+        }
+        recordUndo(`Adicionar categoria "${name}"`);
+        state.categories.push(name);
+        input.value = '';
+        saveState();
+        renderCategoriesList();
+        populateFilterSelects();
+        if (!document.getElementById('modalTx').classList.contains('hidden')) {
+          populateTxModalSelects();
+          document.getElementById('txCategory').value = name;
+        }
+        showToast(`Categoria "${name}" adicionada!`, 'success', undoLastAction);
+      });
+
+      safeOn('btnExportJson', 'click', () => {
+        state.lastBackupAt = new Date().toISOString();
+        saveState();
+        downloadFile(JSON.stringify(state, null, 2), `financapro-backup-${todayISO()}.json`, 'application/json');
+        renderBackupReminder();
+        showToast('Backup JSON exportado!', 'success');
+      });
+
+      safeOn('btnImportJsonTrigger', 'click', () => document.getElementById('inputImportJson')?.click());
+      safeOn('inputImportJson', 'change', e => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (!data || !Array.isArray(data.accounts) || !Array.isArray(data.transactions)) {
+              throw new Error('Formato inválido');
+            }
+            pendingImportData = data;
+            document.getElementById('importPreviewStats').innerHTML = `
+              <div class="flex justify-between"><span>Versão do esquema:</span><strong>v${data.schemaVersion || 1}</strong></div>
+              <div class="flex justify-between"><span>Contas bancárias / reservas:</span><strong>${data.accounts.length}</strong></div>
+              <div class="flex justify-between"><span>Cartões de crédito:</span><strong>${(data.cards || []).length}</strong></div>
+              <div class="flex justify-between"><span>Movimentações:</span><strong>${data.transactions.length}</strong></div>
+              <div class="flex justify-between"><span>Categorias:</span><strong>${(data.categories || []).length}</strong></div>
+            `;
+            openModal('modalImportPreview');
+          } catch (err) {
+            console.error(err);
+            showToast('Arquivo JSON inválido ou corrompido.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      safeOn('btnConfirmImportMerge', 'click', () => {
+        if (!pendingImportData) return;
+        recordUndo('Mesclar backup JSON');
+        state.accounts = mergeById(state.accounts, pendingImportData.accounts || []);
+        state.cards = mergeById(state.cards, pendingImportData.cards || []);
+        state.transactions = mergeById(state.transactions, pendingImportData.transactions || []);
+        state.categories = Array.from(new Set([...state.categories, ...(pendingImportData.categories || [])]));
+        pendingImportData = null;
+        saveState();
+        closeModal('modalImportPreview');
+        renderAll();
+        showToast('Backup mesclado com sucesso!', 'success', undoLastAction);
+      });
+
+      safeOn('btnConfirmImportReplace', 'click', () => {
+        if (!pendingImportData) return;
+        recordUndo('Substituir dados por backup');
+        state = {
+          schemaVersion: 2.3,
+          lastBackupAt: pendingImportData.lastBackupAt || new Date().toISOString(),
+          accounts: pendingImportData.accounts || [],
+          cards: pendingImportData.cards || [],
+          categories: Array.isArray(pendingImportData.categories) && pendingImportData.categories.length
+            ? pendingImportData.categories
+            : [...DEFAULT_CATEGORIES],
+          transactions: pendingImportData.transactions || []
+        };
+        pendingImportData = null;
+        saveState();
+        closeModal('modalImportPreview');
+        renderAll();
+        showToast('Dados substituídos pelo backup!', 'success', undoLastAction);
+      });
+
+      safeOn('btnExportCsv', 'click', () => {
+        const headers = ['id', 'data', 'tipo', 'descricao', 'categoria', 'valor', 'status', 'origemTipo', 'origemNome', 'fatura', 'parcela', 'totalParcelas'];
+        const rows = state.transactions.map(tx => {
+          const srcName = tx.sourceType === 'card'
+            ? (state.cards.find(c => c.id === tx.sourceId)?.name || '')
+            : (state.accounts.find(a => a.id === tx.sourceId)?.name || '');
+          return [
+            tx.id, tx.date, tx.type,
+            `"${String(tx.description).replace(/"/g, '""')}"`,
+            `"${String(tx.category).replace(/"/g, '""')}"`,
+            Number(tx.amount).toFixed(2), tx.status, tx.sourceType,
+            `"${srcName.replace(/"/g, '""')}"`,
+            getTxEffectivePeriod(tx), tx.installmentNumber || 1, tx.installmentTotal || 1
+          ].join(',');
+        });
+        downloadFile('\uFEFF' + [headers.join(','), ...rows].join('\n'), `financapro-movimentacoes-${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+        showToast('CSV exportado!', 'success');
+      });
+
+      safeOn('btnImportCsvTrigger', 'click', () => document.getElementById('inputImportCsv')?.click());
+      safeOn('inputImportCsv', 'change', e => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const text = ev.target.result.replace(/^\uFEFF/, '');
+            const lines = text.split(/\r?\n/).filter(l => l.trim());
+            if (lines.length < 2) throw new Error('CSV vazio');
+
+            recordUndo('Importar CSV');
+            let imported = 0;
+            const fallbackAcc = state.accounts[0]?.id || null;
+
+            for (let i = 1; i < lines.length; i++) {
+              const cols = parseCsvLine(lines[i]);
+              const date = (cols[1] || '').trim() || todayISO();
+              const type = (cols[2] || '').trim() === 'income' ? 'income' : 'expense';
+              const desc = (cols[3] || '').trim() || 'Importado CSV';
+              const cat = (cols[4] || '').trim() || 'Outros';
+              const amount = parseFloat((cols[5] || '0').replace(',', '.')) || 0;
+              const status = (cols[6] || '').trim() === 'paid' ? 'paid' : 'pending';
+              const rawSourceType = (cols[7] || '').trim();
+              const rawSourceName = (cols[8] || '').trim().toLowerCase();
+              const rawInvoice = (cols[9] || '').trim();
+              if (amount <= 0) continue;
+
+              if (!state.categories.includes(cat)) state.categories.push(cat);
+
+              let sourceType = fallbackAcc ? 'account' : (state.cards[0] ? 'card' : 'account');
+              let sourceId = fallbackAcc || state.cards[0]?.id || '';
+
+              if (rawSourceType === 'card' && rawSourceName) {
+                const matchedCard = state.cards.find(c => c.name.toLowerCase() === rawSourceName);
+                if (matchedCard) { sourceType = 'card'; sourceId = matchedCard.id; }
+              } else if (rawSourceType === 'account' && rawSourceName) {
+                const matchedAcc = state.accounts.find(a => a.name.toLowerCase() === rawSourceName);
+                if (matchedAcc) { sourceType = 'account'; sourceId = matchedAcc.id; }
+              }
+
+              state.transactions.push({
+                id: uid('tx'), date, type, description: desc, category: cat, amount, status,
+                sourceType, sourceId, installmentGroupId: null,
+                installmentNumber: Number(cols[10]) || 1, installmentTotal: Number(cols[11]) || 1,
+                invoicePeriod: sourceType === 'card' ? (rawInvoice || null) : null, isInvoicePayment: false
+              });
+              imported++;
+            }
+            saveState();
+            renderAll();
+            showToast(`${imported} movimentações importadas do CSV!`, 'success', undoLastAction);
+          } catch (err) {
+            console.error(err);
+            showToast('Erro ao importar CSV.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      safeOn('btnClearAllTrigger', 'click', () => {
+        document.getElementById('inputConfirmClear').value = '';
+        const btn = document.getElementById('btnConfirmClearAll');
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+        openModal('modalClearAll');
+      });
+
+      safeOn('inputConfirmClear', 'input', e => {
+        const btn = document.getElementById('btnConfirmClearAll');
+        const ok = e.target.value.trim().toUpperCase() === 'LIMPAR';
+        btn.disabled = !ok;
+        btn.classList.toggle('opacity-50', !ok);
+        btn.classList.toggle('cursor-not-allowed', !ok);
+      });
+
+      safeOn('btnConfirmClearAll', 'click', () => {
+        recordUndo('Limpar todos os dados');
+        state = createEmptyState();
+        saveState();
+        closeModal('modalClearAll');
+        renderAll();
+        showToast('Todos os dados foram apagados.', 'info', undoLastAction);
+      });
+
+      safeOn('btnPrevMonth', 'click', () => {
+        showAllPeriods = false;
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        renderAll();
+      });
+
+      safeOn('btnNextMonth', 'click', () => {
+        showAllPeriods = false;
+        viewMonth++;
+        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        renderAll();
+      });
+
+      safeOn('btnToggleAllPeriods', 'click', () => {
+        showAllPeriods = !showAllPeriods;
+        renderAll();
+      });
+
+      safeOn('btnThemeToggle', 'click', () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        applyTheme(isDark ? 'light' : 'dark');
+      });
+
+      safeOn('btnUndoLastAction', 'click', undoLastAction);
+      safeOn('btnNewTx', 'click', () => openTxModal());
+      safeOn('btnHeaderTransfer', 'click', () => openTransferModal());
+      safeOn('btnTransferSection', 'click', () => openTransferModal());
+      safeOn('btnHeaderNewBank', 'click', () => openAccountModal(null, false));
+      safeOn('btnAddAccount', 'click', () => openAccountModal(null, false));
+      safeOn('btnAddEmergency', 'click', () => openAccountModal(null, true));
+      safeOn('btnAddCard', 'click', () => openCardModal());
+      safeOn('btnManageCategories', 'click', () => openCategoriesModal());
+
+      document.addEventListener('keydown', e => {
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+          if (undoStack.length > 0) {
+            e.preventDefault();
+            undoLastAction();
+          }
+        }
+      });
+
+      ['filterSearch', 'filterSource', 'filterType', 'filterCategory', 'filterStatus', 'chkShowFuture'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(id === 'filterSearch' ? 'input' : 'change', renderTransactionsTable);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        bindEvents();
+        initTheme();
+        renderAll();
+      } catch (err) {
+        console.error('Falha na inicialização do FinançaPro:', err);
+        showToast('Erro ao inicializar a tela. Veja o Console (F12).', 'error');
+      }
+    });
   </script>
 </body>
 </html>
