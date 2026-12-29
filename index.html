@@ -35,6 +35,36 @@
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
 
+  <!-- Tela de Login / Cadastro -->
+  <div id="authScreen" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/95 p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-bold text-lg">FP</div>
+        <div>
+          <h2 class="text-lg font-bold">FinançaPro</h2>
+          <p class="text-xs text-slate-500">Entre ou crie sua conta para salvar na nuvem</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-4">
+        <button type="button" id="tabLogin" class="py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-700 shadow-sm">Entrar</button>
+        <button type="button" id="tabSignup" class="py-2 rounded-lg text-sm font-semibold text-slate-500">Criar Conta</button>
+      </div>
+
+      <form id="formAuth" class="space-y-3">
+        <input id="authEmail" type="email" required placeholder="Seu e-mail"
+          class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+        <input id="authPassword" type="password" required minlength="6" placeholder="Senha (mínimo 6 caracteres)"
+          class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+        <p id="authError" class="hidden text-xs text-rose-600 font-medium"></p>
+        <button type="submit" id="btnAuthSubmit"
+          class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+          Entrar
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Cabeçalho Principal -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -42,7 +72,7 @@
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-bold shadow-sm text-lg">FP</div>
         <div>
           <h1 class="text-lg sm:text-xl font-bold leading-tight tracking-tight">FinançaPro</h1>
-          <p id="cloudStatusText" class="text-xs text-slate-500 dark:text-slate-400">FinanacaPro3 • Conectando...</p>
+          <p id="cloudStatusText" class="text-xs text-slate-500 dark:text-slate-400">FinanacaPro3 • Aguardando login</p>
         </div>
       </div>
 
@@ -86,6 +116,9 @@
         </button>
         <button id="btnThemeToggle" type="button" title="Alternar tema claro/escuro" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
           <span id="themeIcon" class="text-base leading-none">🌙</span>
+        </button>
+        <button id="btnLogout" type="button" title="Sair da conta" class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-semibold transition">
+          Sair
         </button>
       </div>
     </div>
@@ -248,7 +281,7 @@
     <span id="backupReminderLabel">Último backup: nunca realizado</span>
   </footer>
 
-  <!-- Modais essenciais (Transferência, Conta, Cartão, Movimentação, Categorias, Limpar) -->
+  <!-- Modais -->
   <div id="modalTransfer" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 modal-backdrop p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md p-6 border border-slate-200 dark:border-slate-800">
       <h3 class="text-lg font-bold mb-3">Transferir entre Contas</h3>
@@ -373,7 +406,8 @@
     const SUPABASE_URL = 'https://ehrtduxcjmccpgtlawss.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_MOre-AZftBlv5vc3Wi6rsw_T37dfd0R';
     const CLOUD_TABLE = 'financapro_states';
-    const CLOUD_PROFILE_KEY = 'default_workspace';
+    let CLOUD_PROFILE_KEY = null;
+    let authMode = 'login';
 
     const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
@@ -435,7 +469,7 @@
     }
 
     async function saveToCloudNow() {
-      if (!supabaseClient) return;
+      if (!supabaseClient || !CLOUD_PROFILE_KEY) return;
       setCloudStatus('FinanacaPro3 • Salvando na nuvem...', 'sync');
       const { error } = await supabaseClient
         .from(CLOUD_TABLE)
@@ -460,15 +494,13 @@
       } catch (err) {
         console.error('Erro localStorage:', err);
       }
+      if (!CLOUD_PROFILE_KEY) return;
       clearTimeout(cloudSaveTimer);
       cloudSaveTimer = setTimeout(saveToCloudNow, 350);
     }
 
     async function loadFromCloud(showFeedback = false) {
-      if (!supabaseClient) {
-        setCloudStatus('FinanacaPro3 • SDK indisponível (modo local)', 'err');
-        return;
-      }
+      if (!supabaseClient || !CLOUD_PROFILE_KEY) return;
       setCloudStatus('FinanacaPro3 • Carregando nuvem...', 'sync');
       const { data, error } = await supabaseClient
         .from(CLOUD_TABLE)
@@ -478,8 +510,8 @@
 
       if (error) {
         console.error('Erro Supabase load:', error);
-        setCloudStatus('FinanacaPro3 • Offline / verifique tabela SQL', 'err');
-        if (showFeedback) showToast('Não foi possível ler o Supabase. Confira a tabela SQL.', 'warning');
+        setCloudStatus('FinanacaPro3 • Erro ao ler nuvem', 'err');
+        if (showFeedback) showToast('Não foi possível ler o Supabase. Confira a política RLS.', 'warning');
         return;
       }
 
@@ -491,7 +523,93 @@
         if (showFeedback) showToast('Dados sincronizados com a nuvem!', 'success');
       } else {
         await saveToCloudNow();
-        if (showFeedback) showToast('Estado inicial enviado para a nuvem!', 'success');
+        if (showFeedback) showToast('Espaço do usuário criado na nuvem!', 'success');
+      }
+    }
+
+    // ================= AUTH =================
+    function showAuthScreen(show) {
+      const el = document.getElementById('authScreen');
+      if (!el) return;
+      el.classList.toggle('hidden', !show);
+      el.classList.toggle('flex', show);
+    }
+
+    async function initAuthAndApp() {
+      if (!supabaseClient) {
+        setCloudStatus('FinanacaPro3 • SDK indisponível', 'err');
+        return;
+      }
+
+      const tabLogin = document.getElementById('tabLogin');
+      const tabSignup = document.getElementById('tabSignup');
+      const btnSubmit = document.getElementById('btnAuthSubmit');
+      const errEl = document.getElementById('authError');
+
+      tabLogin.onclick = () => {
+        authMode = 'login';
+        btnSubmit.textContent = 'Entrar';
+        tabLogin.className = 'py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-700 shadow-sm';
+        tabSignup.className = 'py-2 rounded-lg text-sm font-semibold text-slate-500';
+        errEl.classList.add('hidden');
+      };
+
+      tabSignup.onclick = () => {
+        authMode = 'signup';
+        btnSubmit.textContent = 'Criar Conta';
+        tabSignup.className = 'py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-700 shadow-sm';
+        tabLogin.className = 'py-2 rounded-lg text-sm font-semibold text-slate-500';
+        errEl.classList.add('hidden');
+      };
+
+      document.getElementById('formAuth').onsubmit = async (e) => {
+        e.preventDefault();
+        errEl.classList.add('hidden');
+        const email = document.getElementById('authEmail').value.trim();
+        const password = document.getElementById('authPassword').value;
+
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = 'Aguarde...';
+
+        const res = authMode === 'login'
+          ? await supabaseClient.auth.signInWithPassword({ email, password })
+          : await supabaseClient.auth.signUp({ email, password });
+
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = authMode === 'login' ? 'Entrar' : 'Criar Conta';
+
+        if (res.error) {
+          errEl.textContent = res.error.message;
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (res.data?.user && res.data?.session) {
+          CLOUD_PROFILE_KEY = res.data.user.id;
+          showAuthScreen(false);
+          await loadFromCloud(true);
+        } else if (authMode === 'signup') {
+          showToast('Conta criada! Verifique seu e-mail para confirmar.', 'success');
+        }
+      };
+
+      document.getElementById('btnLogout').onclick = async () => {
+        await supabaseClient.auth.signOut();
+        CLOUD_PROFILE_KEY = null;
+        state = createEmptyState();
+        localStorage.removeItem(STORAGE_KEY);
+        renderAll();
+        setCloudStatus('FinanacaPro3 • Aguardando login', 'neutral');
+        showAuthScreen(true);
+      };
+
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session?.user) {
+        CLOUD_PROFILE_KEY = session.user.id;
+        showAuthScreen(false);
+        await loadFromCloud(false);
+      } else {
+        showAuthScreen(true);
       }
     }
 
@@ -949,7 +1067,7 @@
       if (localStorage.getItem(THEME_KEY) === 'dark') document.documentElement.classList.add('dark');
       bindEvents();
       renderAll();
-      await loadFromCloud(false);
+      await initAuthAndApp();
     });
   </script>
 </body>
